@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0",
+  "id": "retrieval-basics",
+  "version": "1.0",
+  "module": "01-rag",
+  "objective": "Compare original-order and lexical retrieval on the same synthetic queries.",
+  "environment": {"id": "static-retrieval", "version": "1.0"},
+  "evaluator": {"id": "retrieval-metrics", "version": "1.0"},
+  "metrics": ["precision@k", "recall@k", "mrr", "retrieved_documents", "context_characters", "latency_ms"],
+  "limits": {"top_k_min": 1, "network": false, "model_calls": false}
+}

@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentic-learning-lab"
+version = "0.1.0a0"
+description = "An open-source, hands-on laboratory for learning Agentic Engineering with your own coding agent."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/effelima/agentic-learning-lab"
+Repository = "https://github.com/effelima/agentic-learning-lab"
+
+[project.scripts]
+agentic-lab = "agentic_lab.cli:main"

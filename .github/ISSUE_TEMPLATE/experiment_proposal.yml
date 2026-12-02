@@ -1,0 +1,24 @@
+name: New experiment proposal
+description: Propose a small, reproducible educational experiment
+title: "experiment: "
+labels: [experiment]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Learning question and hypothesis
+    validations:
+      required: true
+  - type: textarea
+    id: design
+    attributes:
+      label: Synthetic data, controls, metric, and procedure
+    validations:
+      required: true
+  - type: textarea
+    id: resources
+    attributes:
+      label: Dependencies and resource requirements
+      description: State whether the proposal runs locally and whether it needs optional packages or hardware.
+    validations:
+      required: true

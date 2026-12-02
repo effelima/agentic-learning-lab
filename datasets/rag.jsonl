@@ -1,0 +1,6 @@
+{"id":"d1","text":"O agente comercial tem limite de 5 chamadas por execução. Ao esgotar o limite, salva checkpoint e encerra."}
+{"id":"d2","text":"O supervisor reserva orçamento antes da chamada ao modelo e reconcilia o valor efetivo depois."}
+{"id":"d3","text":"O investigador não publica alegações nem conclusões sem comprovação e fontes suficientes."}
+{"id":"d4","text":"O índice lexical usa palavras; o índice vetorial representa similaridade semântica."}
+{"id":"d5","text":"A chave de idempotência evita repetir efeitos externos durante retries e tentativas repetidas."}
+{"id":"d6","text":"O treinamento de um classificador usa exemplos rotulados separados em treino e teste."}

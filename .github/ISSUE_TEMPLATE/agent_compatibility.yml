@@ -1,0 +1,24 @@
+name: Coding agent compatibility report
+description: Report how an agent followed the repository tutor instructions
+title: "compatibility: "
+labels: [compatibility]
+body:
+  - type: input
+    id: agent
+    attributes:
+      label: Agent and version (if known)
+    validations:
+      required: true
+  - type: textarea
+    id: task
+    attributes:
+      label: Instructions or workflow tried
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Observed behavior and limitations
+      description: Do not include private prompts, account details, or personal learning records.
+    validations:
+      required: true

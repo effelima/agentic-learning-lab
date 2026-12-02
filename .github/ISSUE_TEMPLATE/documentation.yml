@@ -1,0 +1,17 @@
+name: Documentation improvement
+description: Suggest a correction or improvement to public documentation
+title: "docs: "
+labels: [documentation]
+body:
+  - type: input
+    id: location
+    attributes:
+      label: Document and section
+    validations:
+      required: true
+  - type: textarea
+    id: issue
+    attributes:
+      label: What should change and why?
+    validations:
+      required: true
