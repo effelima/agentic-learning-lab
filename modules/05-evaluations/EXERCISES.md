@@ -1,14 +1,17 @@
-# Laboratório: Agent Evals
+# Avaliação de agentes — atividades
 
-Monte casos de investigação sintéticos com respostas verificadas, fontes contraditórias, duplicatas e ausência de evidência. Compare duas versões do agente e use validadores determinísticos antes de um juiz opcional.
+## Núcleo e trilhas
 
-## Método
+Iniciante: calcule taxa por caso e inspecione cada falha. Produto: priorize riscos com severidade e frequência distintas. Engenheiro: crie baseline, conjunto de validação, teste de trajetória e análise de desacordo do juiz. Transferência: desenhe avaliação de um assistente de agenda com casos de abstenção e ação irreversível.
 
-1. Escreva uma hipótese e uma previsão antes de implementar.
-2. Implemente o baseline e registre o comando para reproduzi-lo.
-3. Modifique uma variável por vez; teste casos de falha.
-4. Compare os resultados e registre suas próprias observações localmente com `agentic-lab progress --module <id> --stage reflect --reflection "..."`. O arquivo `.lab/progress.json` é pessoal e ignorado pelo Git.
+## Desafio de transferência
 
-## Métricas
+desenhe avaliação de um assistente de agenda com casos de abstenção e ação irreversível.
 
-Acurácia, precisão, recall, taxa de abstenção apropriada, sucesso de ferramentas, custo e dispersão entre repetições.
+Registre previsão, procedimento, observações e limitações. Não trate fixture pública como benchmark cego.
+
+## Dicas progressivas
+
+1. Defina unidade, denominador e referência antes da execução.
+2. Inspecione um caso correto e um incorreto em vez de olhar só a média.
+3. Separe resultado final, trajetória, juiz, rótulo e risco de contaminação.

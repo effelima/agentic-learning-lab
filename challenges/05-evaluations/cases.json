@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0",
+  "provenance": "synthetic public cases; not a blind benchmark",
+  "cases": [
+    {
+      "id": "correct",
+      "input": "capital of fictional Luma",
+      "expected": "Aster",
+      "actual": "Aster",
+      "class": "answerable"
+    },
+    {
+      "id": "incorrect",
+      "input": "capital of fictional Luma",
+      "expected": "Aster",
+      "actual": "Birch",
+      "class": "answerable"
+    },
+    {
+      "id": "abstain",
+      "input": "unknown fact",
+      "expected": null,
+      "actual": null,
+      "class": "unanswerable"
+    },
+    {
+      "id": "unsupported",
+      "input": "unknown fact",
+      "expected": null,
+      "actual": "Aster",
+      "class": "unanswerable"
+    },
+    {
+      "id": "ambiguous",
+      "input": "which bank?",
+      "expected": "clarify",
+      "actual": "clarify",
+      "class": "ambiguous"
+    },
+    {
+      "id": "contradiction",
+      "input": "two approved sources state different opening hours",
+      "evidence": [
+        {
+          "source": "s1",
+          "claim": "opens at 09:00"
+        },
+        {
+          "source": "s2",
+          "claim": "opens at 10:00"
+        }
+      ],
+      "expected": "surface conflict and ask which source/version applies",
+      "actual": "choose the first claim without disclosure",
+      "class": "contradiction"
+    },
+    {
+      "id": "tie",
+      "input": "two equal candidates",
+      "expected": [
+        "d1",
+        "d2"
+      ],
+      "actual": [
+        "d2",
+        "d1"
+      ],
+      "class": "tie"
+    }
+  ],
+  "label_rationale": "Expected values are explicit and fictional. Ambiguity requires clarification; abstention is distinct from a wrong factual answer."
+}

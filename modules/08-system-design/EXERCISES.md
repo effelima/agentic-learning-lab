@@ -1,14 +1,17 @@
-# Laboratório: AI System Design
+# Design de sistemas de IA — atividades
 
-Integre os módulos em um agente de investigação com memória opcional, ferramentas locais, avaliação e observabilidade. Documente arquitetura, ameaças, orçamento, requisitos, decisões e alternativas. Compare arquitetura gerenciada vs. self-hosted no papel.
+## Núcleo e trilhas
 
-## Método
+Iniciante: desenhe fluxo e marque fronteira de confiança. Produto: priorize requisitos conflitantes e defina critério de aceite. Engenheiro: escreva ADR, threat model e matriz falha-detecção-recuperação; inclua custo/latência por cenário. Transferência: redesenhe para modo offline e mostre quais garantias mudam.
 
-1. Escreva uma hipótese e uma previsão antes de implementar.
-2. Implemente o baseline e registre o comando para reproduzi-lo.
-3. Modifique uma variável por vez; teste casos de falha.
-4. Compare os resultados e registre suas próprias observações localmente com `agentic-lab progress --module <id> --stage reflect --reflection "..."`. O arquivo `.lab/progress.json` é pessoal e ignorado pelo Git.
+## Desafio de transferência
 
-## Métricas
+redesenhe para modo offline e mostre quais garantias mudam.
 
-Qualidade end-to-end, p50/p95, custo por tarefa, taxa de falha e testes de segurança e recuperação.
+Registre previsão, procedimento, observações e limitações. Não trate fixture pública como benchmark cego.
+
+## Dicas progressivas
+
+1. Liste requisitos mensuráveis e ativos antes de escolher componentes.
+2. Para cada falha, registre detecção, resposta e consequência para o usuário.
+3. Associe fronteira de confiança, métrica, limite de custo e evidência de validação.

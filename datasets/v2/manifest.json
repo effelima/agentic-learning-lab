@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "dataset_version": "2.0",
+  "source": "synthetic educational fixtures re-authored for Agentic Learning Lab",
+  "historical_baseline": "../rag.jsonl and ../rag-queries.jsonl (v0.1.0-alpha, unchanged)",
+  "practice": {
+    "corpus": "corpus.jsonl",
+    "queries": "queries.jsonl",
+    "purpose": "practice and adversarial retrieval cases"
+  },
+  "transfer": {
+    "corpus": "transfer-corpus.jsonl",
+    "queries": "transfer-queries.jsonl",
+    "purpose": "separate small transfer scenario; labels are inspectable"
+  },
+  "answerability": "explicit boolean consistent with whether relevant_ids is non-empty",
+  "limitations": [
+    "small hand-authored fixtures are not statistically representative",
+    "public labels are not a blind benchmark",
+    "retrieval scores do not measure generated answer quality",
+    "practice includes a labeled ambiguous query requiring clarification"
+  ]
+}

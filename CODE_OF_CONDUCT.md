@@ -1,19 +1,9 @@
-# Community Code of Conduct
+# Code of Conduct
 
-We want participation in this project to be respectful, constructive and focused on learning.
+We are committed to a welcoming, respectful community for learners and contributors of all experience levels. Be considerate, patient and constructive. Critique ideas and evidence, not people. Explain technical feedback clearly and respect different learning paths, languages and accessibility needs.
 
-## Expected behavior
+Unacceptable behavior includes harassment, discrimination, personal attacks, intimidation, unwanted sexual attention, doxxing, and publishing private information without consent. Keep discussion focused on project work and do not pressure learners to disclose progress or personal data.
 
-- Be kind and respectful when discussing ideas, code and mistakes.
-- Give feedback that is specific, useful and considerate.
-- Welcome different levels of experience and learning styles.
-- Respect privacy. Do not publish another person's personal information or learning records.
-- Keep discussion relevant to education, engineering and the project.
+Report concerns privately to the maintainer listed in the repository profile. The maintainer will review reports confidentially, take appropriate action, and avoid disclosing reporter information without consent except where required for safety or law.
 
-## Unacceptable behavior
-
-Harassment, discrimination, personal attacks, deliberate intimidation, unwanted disclosure of private information, and disruptive or abusive conduct are not acceptable.
-
-## Enforcement
-
-Project maintainers may edit or remove content and may restrict participation for behavior that violates this code. Report concerns privately to the maintainer through the contact options on the public GitHub profile. Do not report sensitive concerns in a public issue.
+This code of conduct applies to project spaces and when someone is representing the project. It is adapted from the Contributor Covenant v2.1 (https://www.contributor-covenant.org/version/2/1/code_of_conduct/); required attribution is retained here by linking to the source. The project’s MIT license does not replace this community policy.

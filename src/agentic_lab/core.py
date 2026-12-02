@@ -6,6 +6,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Any, Protocol
 
 SCHEMA_VERSION = "1.0"
+PROGRESS_SCHEMA_VERSION = "2.0"
 
 
 @dataclass(frozen=True)
@@ -105,6 +106,8 @@ class Environment(Protocol):
 class Strategy(Protocol):
     id: str
     version: str
+    config: dict[str, Any]
+    capabilities: list[str]
 
     def retrieve(self, query: str, top_k: int) -> list[Retrieval]: ...
 
@@ -113,7 +116,7 @@ class Evaluator(Protocol):
     id: str
     version: str
 
-    def evaluate(self, outputs: dict[str, list[str]], labels: dict[str, list[str]], top_k: int) -> dict[str, float]: ...
+    def evaluate(self, outputs: dict[str, list[str]], labels: dict[str, list[str]], top_k: int) -> dict[str, Any]: ...
 
 
 @dataclass
@@ -123,12 +126,13 @@ class RunResult:
     challenge: dict[str, str]
     environment: dict[str, str]
     dataset_hash: str
-    strategy: dict[str, str]
+    strategy: dict[str, Any]
     config: dict[str, Any]
     status: str
     retrieved: dict[str, list[dict[str, Any]]]
-    metrics: dict[str, float | None]
+    metrics: dict[str, Any]
     trace: list[dict[str, Any]]
+    diagnostics: dict[str, Any]
     timing_ms: float
     resources: dict[str, float | int | None]
     errors: list[str]
@@ -139,9 +143,12 @@ class RunResult:
 
 @dataclass
 class LearningProgress:
-    schema_version: str = SCHEMA_VERSION
-    module: str | None = None
+    schema_version: str = PROGRESS_SCHEMA_VERSION
+    module: str = ""
     stage: str = "learn"
+    learner_profile: str | None = None
+    language: str | None = None
+    assistance_status: str = "independent"
     demonstrated_knowledge: list[str] = field(default_factory=list)
     hypotheses: list[str] = field(default_factory=list)
     exercises: list[str] = field(default_factory=list)
@@ -157,26 +164,37 @@ class LearningProgress:
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> LearningProgress:
         if not isinstance(data, dict):
-            raise ValueError("progress must be a JSON object")
-        if data.get("schema_version") != SCHEMA_VERSION:
-            raise ValueError(f"unsupported progress schema: {data.get('schema_version')!r}")
-        fields = cls.__dataclass_fields__
-        unknown = set(data) - set(fields)
+            raise ValueError("module progress must be a JSON object")
+        unknown = set(data) - set(cls.__dataclass_fields__)
         if unknown:
             raise ValueError(f"unknown progress fields: {', '.join(sorted(unknown))}")
         progress = cls(**data)
+        if progress.schema_version != PROGRESS_SCHEMA_VERSION:
+            raise ValueError(f"unsupported progress schema: {progress.schema_version!r}")
+        if not isinstance(progress.module, str) or not progress.module:
+            raise ValueError("module progress requires a module ID")
         if progress.stage not in {"learn", "explore", "predict", "build", "evaluate", "reflect"}:
             raise ValueError(f"invalid learning stage: {progress.stage!r}")
         if progress.completion_status not in {"in_progress", "completed"}:
             raise ValueError(f"invalid completion status: {progress.completion_status!r}")
-        for name in ("demonstrated_knowledge", "hypotheses", "exercises", "attempts", "run_refs", "results", "reflections", "open_questions"):
+        if progress.assistance_status not in {"independent", "assisted", "mixed", "unknown"}:
+            raise ValueError("assistance_status must be independent, assisted, mixed or unknown")
+        for name in ("learner_profile", "language", "next_step"):
+            value = getattr(progress, name)
+            if value is not None and not isinstance(value, str):
+                raise ValueError(f"{name} must be a string or null")
+        fields = ("demonstrated_knowledge", "hypotheses", "exercises", "attempts", "run_refs", "results", "reflections", "open_questions")
+        for name in fields:
             value = getattr(progress, name)
             if not isinstance(value, list) or any(not isinstance(item, str) for item in value):
                 raise ValueError(f"{name} must be a list of strings")
+            setattr(progress, name, list(dict.fromkeys(value)))
         if not isinstance(progress.learner_confirmed, bool):
             raise ValueError("learner_confirmed must be boolean")
-        if progress.module is not None and not isinstance(progress.module, str):
-            raise ValueError("module must be a string or null")
-        if progress.next_step is not None and not isinstance(progress.next_step, str):
-            raise ValueError("next_step must be a string or null")
+        if progress.completion_status == "completed":
+            if not all((progress.demonstrated_knowledge, progress.hypotheses,
+                        progress.run_refs or progress.results, progress.reflections)):
+                raise ValueError("completion requires learner explanation, prediction, run or alternative evidence, and reflection")
+            if not progress.learner_confirmed:
+                raise ValueError("completion requires learner confirmation")
         return progress

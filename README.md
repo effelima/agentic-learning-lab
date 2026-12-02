@@ -2,85 +2,111 @@
 
 **Bring your own agent. Learn by building. Contribute what you discover.**
 
-Learn Agentic Engineering with your own coding agent. An open-source, hands-on laboratory for building, experimenting and evaluating agentic systems.
+> **v0.2.0-alpha — experimental.** This open-source, hands-on laboratory helps you learn Agentic Engineering with your own coding agent. It is an agent-native educational project: clone the repository, open it with an agent that can read files and run local commands, and use the tutor protocol and curriculum. The project is community-driven; no hosted tutor or model service is included.
 
-> **Alpha:** this project is experimental. The curriculum spans eight topics, but only the retrieval module currently includes a runnable reference experiment. Other modules are guided exercises, conceptual paths, or optional model/hardware-dependent work.
+[Português](README.pt-BR.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
 
-## How it works
+## What you can do today
 
-Clone the repository, open it in a coding agent that can read files and run local commands, and use that agent as your tutor. The agent guides you through Learn → Explore → Predict → Build → Evaluate → Reflect. There is no hosted tutor or additional model API in this project. Actual adherence to the tutor protocol varies by agent and has not been independently tested across providers.
+- **Educational content:** eight structured modules in Portuguese, with concise English learning paths. See [`curriculum.json`](curriculum.json) for prerequisites, outcomes, difficulty tracks and availability.
+- **Runnable experiment:** the retrieval module compares a deterministic original-order control with real SQLite FTS5 lexical search. Historical v1 and synthetic practice/transfer v2 fixtures are versioned.
+- **Other labs:** modules 2–8 include small synthetic fixtures, contracts and learner-built exercises. They are not complete simulators or pre-solved implementations.
+- **Learner-built exercises:** strategy variants, graph traversals, fake harnesses, bounded state machines, memory comparisons and architecture decisions are designed to be built and inspected by learners.
+- **Optional work:** model inference, embeddings, fine-tuning and hardware-dependent experiments are optional and not needed for validation.
 
-The code keeps teaching separate from experiments: the tutor helps the learner, a strategy performs retrieval, and an independent evaluator compares results with synthetic reference labels. The public fixture labels are inspectable, so they are not blind benchmarks or a security boundary.
+This retrieval reference lab is **not a complete RAG pipeline**: it does not implement chunking, embeddings, hybrid search, answer generation or citation verification. Semantic retrieval remains a separate future experiment.
 
 ## Quickstart
 
-Requirements: Python 3.11 or later and SQLite compiled with FTS5 enabled. The lab has no runtime Python dependencies. A network connection may be needed for the initial package installation; after setup, the basic experiments run locally without model downloads or credentials.
+Requires Python 3.11+ with SQLite FTS5. The base install has no runtime package dependencies and makes no model calls.
+
+Linux/macOS (use `python3` where `python` is unavailable):
 
 ```sh
-git clone https://github.com/effelima/agentic-learning-lab.git
-cd agentic-learning-lab
-python -m venv .venv
-. .venv/bin/activate                 # Windows: .venv\Scripts\activate
+python3 -m venv .venv
+. .venv/bin/activate
 python -m pip install -e .
+agentic-lab modules --format human
+agentic-lab compare --fixture practice-v2 --top-k 3 --format human
 python -m unittest discover -s tests -v
-agentic-lab modules
-agentic-lab compare --top-k 1 --output .lab/comparison.json
 ```
 
-Run either strategy or compare them on the same fixture:
+Windows PowerShell:
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -e .
+agentic-lab modules --format human
+agentic-lab compare --fixture practice-v2 --top-k 3 --format human
+py -m unittest discover -s tests -v
+```
+
+To install a built wheel instead, use `python -m pip install dist/agentic_engineering_lab-*.whl`. The package carries the curriculum and fixtures so the CLI also works outside the source checkout. If SQLite reports that FTS5 is unavailable, install/use a Python build linked to SQLite with FTS5 enabled; `agentic-lab run --strategy original-order` does not require FTS5.
+
+## Start a learning session
+
+Open the checkout in your preferred coding agent and ask:
+
+> Read AGENTS.md and TUTOR.md. Start or resume my learning session in Portuguese (or English). Ask what I already know, recommend a module and guide me through Learn → Explore → Predict → Build → Evaluate → Reflect. Ask for my prediction before running an experiment, offer progressive hints and record nothing unless I ask.
+
+The interaction model is any coding agent capable of reading repository files and executing local commands. No specific provider has been independently validated; adherence to the tutor protocol varies by agent. You remain in control and can request a complete solution; the tutor should mark that work assisted and offer a new independent practice case.
+
+Progress is stored locally per module. Inspect, select a module, or record a note:
 
 ```sh
-agentic-lab run --strategy original-order --top-k 1
-agentic-lab run --strategy lexical --top-k 1
-agentic-lab compare --strategies original-order lexical --top-k 1
+agentic-lab progress --format human
+agentic-lab progress --module 01-rag --profile beginner --language pt-BR --stage predict --hypothesis "My expected result and why"
+agentic-lab progress --module 01-rag --stage reflect --open-question "What happens on a paraphrase?"
 ```
 
-The JSON artifact records fixture hashes, configuration, retrieved IDs and scores, Precision@k, Recall@k, MRR, context characters, measured latency, trace, and unknown resource values as `null`. Run IDs and latency vary; deterministic results and quality metrics should match for the same code, fixtures and configuration.
+`.lab/` is gitignored. Completion flags are learner declarations that an agent with CLI access can forge; they are not authentication or proof of learning. Structural validation, experimental evidence and pedagogical assessment are distinct.
 
-## Start learning
+## Curriculum
 
-Open the repository root in your coding agent and send:
+1. RAG and knowledge retrieval
+2. GraphRAG
+3. Harness Engineering
+4. Loop and Graph Engineering
+5. Agent Evals
+6. Memory and experiential learning
+7. Fine-tuning
+8. AI System Design
 
-> Read AGENTS.md, TUTOR.md, and ROADMAP.md. Start or resume my Agentic Learning Lab session. If `.lab/progress.json` exists, summarize it without inventing anything; otherwise ask a short diagnostic and recommend a module. Guide me one step at a time through Learn, Explore, Predict, Build, Evaluate, and Reflect. Ask me to predict and try before giving a complete solution. Use the local CLI for experiments and distinguish experiment evidence from evidence of my understanding.
+Each Portuguese module contains module-specific theory, exercises, review questions, primary references and tutor guidance. The English paths cover the corresponding concepts and objectives. Shared tutor methodology lives in `TUTOR.md`; choose one language path for a session with `agentic-lab modules --language en` or `--language pt-BR`. Every module shares concepts while adapting depth for beginner, product-professional and experienced-engineer activities.
 
-If your agent does not automatically read repository instructions, explicitly ask it to read those files. The existing module lessons are in Portuguese; technical onboarding and contributor documentation are in English. Learners can ask their tutor to guide them in another language.
+## Experiments
 
-Progress is stored locally in the ignored `.lab/progress.json` file. It is not uploaded. A new tutor session can read the file and continue from the recorded module, stage, learner notes, experiment references and next step. Module completion requires the learner's explanation, prediction, experiment evidence, reflection and confirmation.
+```sh
+agentic-lab challenges --format human
+agentic-lab run --fixture historical-v1 --strategy lexical --top-k 1 --format human
+agentic-lab compare --fixture practice-v2 --top-k 3 --output .lab/practice.json
+agentic-lab compare --fixture transfer-v2 --strategies original-order lexical --top-k 1
+```
 
-## Curriculum and experiment availability
+Results include input hashes, strategy/version/config metadata, per-query metrics, answerability counts, tie diagnostics and a trace. Historical retrieval-v1 metric semantics remain available for the original fixture; v2 reports answerable-query metrics separately and uses `null` for undefined values. Public labels are visible, so these fixtures are educational controls, not blind benchmarks. Local latency varies and is not a performance claim.
 
-| Module | Topic | Availability |
-| --- | --- | --- |
-| 1 | [RAG and knowledge retrieval](modules/01-rag/THEORY.md) | Runnable reference retrieval lab; not a complete RAG generation pipeline |
-| 2 | [GraphRAG](modules/02-graphrag/THEORY.md) | Guided, learner-built graph retrieval exercise |
-| 3 | [Harness Engineering](modules/03-harness/THEORY.md) | Guided, learner-built deterministic harness exercise |
-| 4 | [Loop and Graph Engineering](modules/04-loop-and-graph/THEORY.md) | Guided, learner-built state-machine exercise |
-| 5 | [Agent Evals](modules/05-evaluations/THEORY.md) | Guided, learner-built evaluation cases |
-| 6 | [Memory and experiential learning](modules/06-agent-learning/THEORY.md) | Conceptual path with deterministic alternatives |
-| 7 | [Fine-tuning](modules/07-fine-tuning/THEORY.md) | Conceptual path; training is optional and may require extra hardware/packages |
-| 8 | [AI System Design](modules/08-system-design/THEORY.md) | Guided design exercise; can be completed on paper |
+You can add an explicit local strategy without editing `src/`:
 
-See [ROADMAP.md](ROADMAP.md) and [curriculum.json](curriculum.json) for objectives, prerequisites, examples, exercises, references, progressive hints, assessment criteria and requirements. Content availability does not imply that an experiment is already implemented.
+```sh
+PYTHONPATH=examples/extensions agentic-lab compare \
+  --fixture historical-v1 \
+  --strategies original-order lexical first-word-example \
+  --extension first-word-example=first_word_strategy:create \
+  --strategy-config 'first-word-example={"lesson":"exact-match baseline"}' \
+  --top-k 2 --format human
+```
 
-## The runnable retrieval lab
+Extensions are imported only when explicitly named and run in-process; this is not a sandbox. See [extension instructions](examples/extensions/README.md).
 
-The first lab uses a small synthetic corpus, an original-order baseline and real lexical search using SQLite FTS5/BM25. Compare `original-order` and `lexical`, vary `--top-k`, and inspect the actual retrieved documents and metrics. Lexical matching is not semantic search. The lab evaluates retrieval, not generated answers or end-to-end RAG quality.
+## Contributing
 
-The built-in fixture includes direct lexical clues. Results from this small teaching example do not support general claims about which retrieval method is better. Metric definitions and edge cases are in [the public architecture guide](docs/ARCHITECTURE.md); a terminal walkthrough is in [docs/DEMO.md](docs/DEMO.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md), [Code of Conduct](CODE_OF_CONDUCT.md) and [Security policy](SECURITY.md). Contributions are welcome to curriculum, exercises, conceptual corrections, tutor methods, agent compatibility evidence, synthetic fixtures, strategies, metrics, reproducibility, documentation and learner experience. Good first issue drafts are collected in [`docs/good-first-issues.md`](docs/good-first-issues.md); they are suggestions, not open issue claims.
 
-## Contribute
+## Architecture and limits
 
-Contributions are welcome in curriculum improvements, new exercises, conceptual corrections, tutor methodology, coding-agent compatibility reports, synthetic datasets, strategies, evaluation metrics, reproducibility and documentation. See [CONTRIBUTING.md](CONTRIBUTING.md), the [community roadmap](ROADMAP.md), and GitHub issue templates.
-
-## Limitations
-
-- This is an experimental educational project, not a hosted tutor or a full RAG product.
-- Only the retrieval module has a runnable reference experiment; other module exercises are learner-built or conceptual.
-- The fixture is tiny and its labels are visible to repository users.
-- No human learning pilot or cross-agent compatibility study is claimed.
-- Coding-agent instruction following varies; the protocol cannot enforce provider behavior.
-- Fine-tuning or model-based exercises are optional and may require external packages, hardware or separately approved resources.
+See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the current educational implementation. The project has no web UI, server, hosted chatbot, cloud infrastructure, mandatory Docker, authentication, GPU requirement or model-provider dependency. Deterministic tests validate the mechanisms they exercise; they do not demonstrate educational effectiveness. No real-student pilot or cross-provider compatibility evaluation is claimed.
 
 ## License and maintainer
 
-Released under the MIT License in [LICENSE](LICENSE). Maintained by [Fernando](https://github.com/effelima).
+Distributed under the MIT License. See [`LICENSE`](LICENSE). Maintained by Fernando Lima.

@@ -1,40 +1,40 @@
 # Experiment architecture
 
-Agentic Learning Lab is a local educational project. A learner's existing coding agent reads the curriculum and guides the study session. It is not part of the experiment being scored and the project makes no model API calls.
+Agentic Learning Lab is a local educational project. The learner’s own coding agent reads the curriculum and supports study; it is not a hosted component, and the project makes no model API calls.
 
 ```mermaid
 flowchart LR
   L[Learner] --> T[User's coding agent / tutor]
   T --> C[Curriculum and tutor protocol]
-  T --> P[Local progress in .lab/]
+  T --> P[Local per-module progress]
   T --> CLI[Local CLI]
   CLI --> R[Experiment runner]
-  R --> S[Retrieval strategy]
-  S --> E[Static retrieval environment]
+  R --> S[Explicit strategy]
+  S --> E[Local experiment environment]
   R --> V[Independent evaluator]
   D[Synthetic documents] --> E
   Q[Synthetic queries] --> R
   A[Reference labels] --> V
-  R --> O[Versioned JSON result]
+  R --> O[Versioned result]
 ```
 
 ## Current implementation
 
-- `src/agentic_lab/core.py` defines typed contracts for a challenge, run config, action, observation, strategy, evaluator, result and learner progress.
-- `src/agentic_lab/retrieval.py` loads synthetic JSONL fixtures and implements the original-order baseline and real SQLite FTS5/BM25 lexical strategy.
-- `src/agentic_lab/runner.py` runs registered strategies, validates outputs, records traces and fixture hashes, and sends reference labels to evaluation after strategy output.
-- `src/agentic_lab/evaluation.py` calculates Precision@k, Recall@k and MRR independently of strategy code.
-- `src/agentic_lab/cli.py` exposes curriculum/challenge listing, experiments, comparison, JSON export and progress.
-- `src/agentic_lab/progress.py` validates and stores learner-approved notes locally under ignored `.lab/`.
+- `curriculum.json` and `curriculum.en.json` provide the Portuguese and English module manifests. The English guide is concise and outcome-aligned, not reviewed line by line as a translation.
+- `modules/` provides Portuguese learning material for eight modules; `modules/en/` provides English learning paths.
+- `challenges/` contains small synthetic fixtures. Only retrieval has a runnable reference experiment; modules 2–8 are learner-built fixture scaffolds, not finished simulators.
+- `datasets/rag.jsonl` and `datasets/rag-queries.jsonl` preserve the original v1 retrieval fixture. `datasets/v2/` adds labeled practice and transfer data.
+- `src/agentic_lab/core.py` defines versioned contracts. `retrieval.py`, `evaluation.py` and `runner.py` implement the static retrieval lab and evaluation.
+- `strategies.py` permits explicit `module:factory` extension loading; imported extension code runs in-process and is not sandboxed.
+- `progress.py` stores independent versioned module records locally and quarantines old state that lacks reliable module provenance.
+- `resources.py` and `setup.py` install the canonical manifests, curriculum and fixtures with the Python package.
 
-The static fixtures and their labels are part of the repository. This separation is logical, not a blind benchmark or a security boundary. The experiment evaluates retrieval only; it does not generate answers or evaluate a complete RAG pipeline.
+The runner passes corpus and queries to strategies; reference labels are read after outputs for evaluation. This is logical separation, not a blind benchmark or security boundary. The retrieval lab is not a complete RAG pipeline and does not generate answers.
 
-## Metrics and limits
+## Metric semantics
 
-For each labeled query, Precision@k is the count of distinct relevant documents among the first k divided by k. Recall@k is the count of distinct relevant documents among the first k divided by the number of reference relevant documents. A query with no reference relevant documents has recall 0. MRR is the reciprocal rank of the first relevant result, or 0 when none is retrieved. Values are macro-averaged across queries. Duplicate retrieved IDs count once. An empty set of labeled queries returns zero-valued metrics.
+Retrieval-v1 preserves the historical Precision@k, Recall@k and MRR formulas. Retrieval-v2 declares query answerability, averages over answerable queries, keeps unanswerable metrics undefined (`null`), and reports abstention diagnostics separately. Empty query sets and inconsistent labels are rejected. Lexical tie order is deterministic by ascending document ID; tie diagnostics report groups at the top-k boundary. See `metrics-and-fixtures.md`.
 
-The context measure is the number of Unicode characters in retrieved documents, not model tokens. Latency is measured locally and varies. Unknown tokens and costs are represented as null. The small, clue-rich fixture is for learning and cannot support general search-quality claims.
+## Limits
 
-## Adding an experiment
-
-Implement a strategy with `id`, `version` and `retrieve(query, top_k)`, add it to `STRATEGY_FACTORIES`, and test it on the same fixtures. The evaluator receives labels separately. New curriculum challenges should declare their schema version, environment, metrics, requirements and honest experiment availability. Keep learner progress in `.lab/` and do not add a server or hosted tutor.
+There is no vector or hybrid search, model inference, generation, hosted tutor, web UI, server, cloud runtime, graph database, required GPU or universal simulator. Public fixtures have visible labels and cannot be treated as blind benchmarks. Automated checks validate code and fixture contracts, not learning effectiveness or cross-provider tutor adherence.

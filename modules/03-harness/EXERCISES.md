@@ -1,14 +1,17 @@
-# Laboratório: Harness Engineering
+# Engenharia de Harness — atividades
 
-Crie um runtime Python com modelo simulado, tool registry tipado, orçamento, timeout, ledger, estado e logs estruturados. Injete falhas e teste idempotência. Só depois adicione um adaptador opcional para um modelo real.
+## Núcleo e trilhas
 
-## Método
+Iniciante: valide argumento obrigatório e limite de chamadas em função local. Produto: faça tabela de falhas e impacto de ação duplicada. Engenheiro: injete timeout antes/depois da escrita, retry e chave repetida; prove o número de efeitos. Transferência: aplique o contrato a uma ferramenta de envio de mensagem e identifique a fronteira de autorização.
 
-1. Escreva uma hipótese e uma previsão antes de implementar.
-2. Implemente o baseline e registre o comando para reproduzi-lo.
-3. Modifique uma variável por vez; teste casos de falha.
-4. Compare os resultados e registre suas próprias observações localmente com `agentic-lab progress --module <id> --stage reflect --reflection "..."`. O arquivo `.lab/progress.json` é pessoal e ignorado pelo Git.
+## Desafio de transferência
 
-## Métricas
+aplique o contrato a uma ferramenta de envio de mensagem e identifique a fronteira de autorização.
 
-Testes de limites, chamadas inválidas, falhas, cancelamento, idempotência e custo estimado.
+Registre previsão, procedimento, observações e limitações. Não trate fixture pública como benchmark cego.
+
+## Dicas progressivas
+
+1. Escreva o contrato de entrada e a saída de falha primeiro.
+2. Injete timeout antes e depois do efeito e acompanhe o orçamento.
+3. Repita a chave idempotente e conte os efeitos externos observáveis.

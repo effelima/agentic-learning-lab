@@ -1,14 +1,13 @@
 # Changelog
 
-## v0.1.0-alpha — 2026-12-02
+## v0.2.0-alpha — unreleased candidate
 
-First public alpha of Agentic Learning Lab.
+- Reworked package resource installation, local progress schema, retrieval evaluation semantics and explicit strategy extensions.
+- Added synthetic v2 practice/transfer retrieval fixtures and minimal module challenge fixtures.
+- Expanded the eight-module curriculum, tutor guides, English learning paths and contribution materials.
+- This is an experimental release candidate. It has not been independently evaluated by students or across coding-agent providers.
 
-- Eight guided, Portuguese-language learning modules.
-- Local Python CLI for listing modules/challenges and running or comparing retrieval strategies.
-- Synthetic retrieval corpus, deterministic original-order baseline, and SQLite FTS5/BM25 lexical search.
-- Independent Precision@k, Recall@k and MRR evaluation with JSON artifacts.
-- Portable tutor protocol and Git-ignored local progress.
-- Standard-library test suite and GitHub Actions validation.
+## v0.1.0-alpha
 
-This is an early educational release. Only module 1 has a runnable reference lab; no human learning pilot or cross-agent compatibility study is claimed.
+- Initial public alpha: eight-module curriculum and deterministic retrieval reference laboratory with original-order and SQLite FTS5 lexical strategies.
+- See the public v0.1.0-alpha release notes for the exact historical snapshot.

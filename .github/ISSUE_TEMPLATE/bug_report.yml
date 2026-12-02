@@ -7,25 +7,24 @@ body:
     id: summary
     attributes:
       label: What happened?
-      description: Include the command and a concise error summary. Remove personal paths or data.
-    validations:
-      required: true
+      description: Include the command and concise error summary. Remove personal paths or data.
+    validations: {required: true}
+  - type: textarea
+    id: expected
+    attributes: {label: Expected behavior}
+    validations: {required: true}
   - type: textarea
     id: reproduce
-    attributes:
-      label: Steps to reproduce
-    validations:
-      required: true
+    attributes: {label: Steps to reproduce, description: Use synthetic data only.}
+    validations: {required: true}
   - type: input
     id: environment
-    attributes:
-      label: Python and operating system
-    validations:
-      required: true
+    attributes: {label: Lab version, Python version and operating system}
+    validations: {required: true}
   - type: checkboxes
     id: safe
     attributes:
       label: Privacy check
       options:
-        - label: I removed credentials, personal learning records, private data, and local machine paths.
+        - label: I removed credentials, personal learning records, private data and local machine paths.
           required: true

@@ -5,13 +5,12 @@ labels: [documentation]
 body:
   - type: input
     id: location
-    attributes:
-      label: Document and section
-    validations:
-      required: true
+    attributes: {label: Document and section}
+    validations: {required: true}
   - type: textarea
     id: issue
-    attributes:
-      label: What should change and why?
-    validations:
-      required: true
+    attributes: {label: What should change and why?}
+    validations: {required: true}
+  - type: textarea
+    id: suggestion
+    attributes: {label: Suggested change or supporting source}

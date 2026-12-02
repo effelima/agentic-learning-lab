@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "id": "06-agent-learning-lab",
+  "version": "1.0.0",
+  "module": "06-agent-learning",
+  "objective": "Compare experience retrieval on held-out synthetic tasks",
+  "environment": {
+    "id": "memory baseline",
+    "version": "1.0"
+  },
+  "evaluator": {
+    "id": "learner-rubric",
+    "version": "1.0"
+  },
+  "metrics": [
+    "case-level evidence",
+    "limitations stated"
+  ],
+  "limits": {
+    "external_services": false,
+    "model_calls": 0
+  }
+}

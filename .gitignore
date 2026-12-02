@@ -2,12 +2,15 @@
 .env.*
 !.env.example
 .venv/
+*.egg-info/
+build/
+dist/
 __pycache__/
 .pytest_cache/
 .ipynb_checkpoints/
 *.py[cod]
 *.sqlite3
 *.db
-.lab/
 artifacts/
 checkpoints/
+.lab/

@@ -1,14 +1,17 @@
-# Laboratório: Fine-tuning
+# Ajuste fino — atividades
 
-Prepare dataset sintético de classificação com divisões independentes. Compare modelo base, few-shot e LoRA em modelo pequeno. Treinamento é opcional e depende de hardware e orçamento explicitamente aprovados; primeiro execute baseline local.
+## Núcleo e trilhas
 
-## Método
+Iniciante: encontre duplicata entre splits. Produto: compare atualização por RAG, prompt e treino com custo/latência/atualização. Engenheiro: projete split por grupo, baseline e avaliação de regressão sem baixar modelo. Transferência: audite novo dataset de classificação e indique que evidência faltaria para autorizar treino real.
 
-1. Escreva uma hipótese e uma previsão antes de implementar.
-2. Implemente o baseline e registre o comando para reproduzi-lo.
-3. Modifique uma variável por vez; teste casos de falha.
-4. Compare os resultados e registre suas próprias observações localmente com `agentic-lab progress --module <id> --stage reflect --reflection "..."`. O arquivo `.lab/progress.json` é pessoal e ignorado pelo Git.
+## Desafio de transferência
 
-## Métricas
+audite novo dataset de classificação e indique que evidência faltaria para autorizar treino real.
 
-Qualidade no teste, desempenho em tarefas anteriores, latência, tamanho de adaptador e custo de treinamento/inferência.
+Registre previsão, procedimento, observações e limitações. Não trate fixture pública como benchmark cego.
+
+## Dicas progressivas
+
+1. Identifique grupos que compartilham template, entidade ou origem.
+2. Procure duplicatas entre treino, validação e teste antes de calcular métricas.
+3. Compare alternativa sem treino e plano de regressão em tarefas antigas.

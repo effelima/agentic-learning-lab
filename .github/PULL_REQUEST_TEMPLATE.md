@@ -24,5 +24,5 @@
 
 ## Privacy and provenance
 
-- [ ] No private data, learner records, credentials or secrets are included.
-- [ ] Third-party content and dependencies are identified and attributed where required.
+- [ ] No private data, personal learning records, credentials, tokens or local paths are included.
+- [ ] Third-party content and dependencies are identified, licensed and attributed where required.

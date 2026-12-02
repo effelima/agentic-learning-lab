@@ -1,14 +1,17 @@
-# Laboratório: Loop e Graph Engineering
+# Engenharia de loops e grafos — atividades
 
-Crie um investigador de fontes simuladas. Defina estados pesquisar, validar, reformular e encerrar. Adicione checkpoint, retry limitado e rota de evidência insuficiente. Compare uma máquina própria com LangGraph.
+## Núcleo e trilhas
 
-## Método
+Iniciante: desenhe quatro estados e indique um terminal. Produto: escolha limite e sinal de parada sob orçamento. Engenheiro: implemente máquina finita com checkpoint e falha injetável; teste ciclo, retomada e evidência insuficiente. Transferência: desenhe fluxo de aprovação humana e mostre como cancelamento difere de erro.
 
-1. Escreva uma hipótese e uma previsão antes de implementar.
-2. Implemente o baseline e registre o comando para reproduzi-lo.
-3. Modifique uma variável por vez; teste casos de falha.
-4. Compare os resultados e registre suas próprias observações localmente com `agentic-lab progress --module <id> --stage reflect --reflection "..."`. O arquivo `.lab/progress.json` é pessoal e ignorado pelo Git.
+## Desafio de transferência
 
-## Métricas
+desenhe fluxo de aprovação humana e mostre como cancelamento difere de erro.
 
-Taxa de conclusão, chamadas redundantes, recuperação de falhas, respeito ao limite de passos e falsos positivos.
+Registre previsão, procedimento, observações e limitações. Não trate fixture pública como benchmark cego.
+
+## Dicas progressivas
+
+1. Enumere os estados e marque quais são terminais.
+2. Adicione contador de passos e represente um ciclo deliberado.
+3. Salve estado/contador no checkpoint e injete recuperação após interrupção.

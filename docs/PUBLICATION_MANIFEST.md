@@ -1,14 +1,9 @@
-# v0.1.0-alpha publication inventory
+# Agentic Learning Lab v0.2.0-alpha — distribution contents
 
-This independently maintained release snapshot includes only the public educational product, its synthetic fixtures, lab implementation, tests and community documentation. The public repository retains its own original `LICENSE` commit; no other repository history is part of this snapshot.
+This alpha distribution contains public educational material, synthetic fixtures, a local retrieval experiment, tests, packaging, contribution policies and public technical documentation. Its file inventory is defined by the reviewed allowlist used to assemble the release candidate.
 
-The audited file inventory is recorded by the Git tree for this commit. Included categories:
+Included: eight curriculum modules in Portuguese with concise English paths, local tutor protocol, manifests, synthetic challenge datasets, Python package and CLI, independent retrieval evaluator, local progress, automated tests, safe read-only CI, public architecture notes and community contribution templates.
 
-- Learner-facing README, agent instructions, tutor protocol and educational roadmap.
-- Eight modules' theory, exercises, questions and references.
-- Curriculum and challenge manifests; synthetic dataset and explanation.
-- Python source, tests, package metadata and read-only CI workflow.
-- Public architecture, terminal demo, contributor, conduct and security policies, changelog, and issue/PR templates.
-- The destination repository's pre-existing MIT license.
+Not included: private development history or strategy, private planning or issue data, personal learner records, local progress, raw evaluation transcripts, secrets, customer data, deployment infrastructure, or unfinished model/simulator implementations.
 
-Excluded categories include internal product or development documents, private project links/issues, local or personal progress, result/learning templates, internal logs, empty scaffolding, caches, environments, generated files, credentials, infrastructure configuration and binary artifacts. New files should receive the same manual review before addition.
+The public repository keeps its existing independent history and MIT license. This distribution does not claim a real-student pilot, educational effectiveness, cross-provider compatibility or blind benchmark results. See README and CHANGELOG for actual capabilities and limitations.

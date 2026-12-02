@@ -1,13 +1,7 @@
 # Security policy
 
-This repository is an educational, local-first project. The built-in retrieval lab uses synthetic fixtures and does not execute untrusted agent code or connect to production systems.
+Do not open a public issue for a suspected vulnerability or exposed credential. Contact the maintainer privately through the contact method listed on the maintainer’s GitHub profile. Include affected version/path, a description, reproduction steps that use synthetic data, and impact. Do not include active secrets; revoke them first.
 
-## Reporting a vulnerability
+The lab is local educational software, not a security sandbox. Explicitly loaded strategy extensions execute in the current Python process. Retrieved documents and fixtures are untrusted data. Do not use real credentials, customer information or production systems in exercises. Learner progress is local but can be read by a process or agent with access to the user account; completion flags are not authentication.
 
-Do not open a public issue containing exploit details, credentials or sensitive data. Use GitHub's private vulnerability reporting for this repository if it is enabled. Otherwise contact the maintainer using the contact options on the public GitHub profile.
-
-Please include the affected version or commit, impact, reproduction steps and a suggested fix when safe. Do not include live secrets or real-user data in a report.
-
-## Scope
-
-The project does not claim to be a security sandbox. Relevance labels are included in the public repository and can be inspected. Strategies and tutor agents should only be used with data and systems the user is authorized to access.
+Supported versions: the latest alpha release. Security fixes and disclosure coordination are handled by the maintainer; no response-time SLA is promised during alpha.

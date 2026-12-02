@@ -3,20 +3,16 @@ description: Suggest an improvement to how a topic is taught
 title: "learning: "
 labels: [education]
 body:
-  - type: textarea
+  - type: input
     id: module
-    attributes:
-      label: Module or learning step
-    validations:
-      required: true
+    attributes: {label: Module or learning step}
+    validations: {required: true}
   - type: textarea
     id: feedback
     attributes:
-      label: What was clear, confusing, or missing?
+      label: What was clear, confusing or missing?
       description: Share only feedback you are comfortable making public. Do not include personal progress notes.
-    validations:
-      required: true
+    validations: {required: true}
   - type: textarea
     id: suggestion
-    attributes:
-      label: Suggested improvement
+    attributes: {label: Suggested improvement}

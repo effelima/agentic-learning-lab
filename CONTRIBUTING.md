@@ -1,43 +1,37 @@
 # Contributing
 
-Thanks for helping make agentic-systems education more useful and reproducible. Contributions are welcome in:
+Thank you for helping improve this experimental educational laboratory. Start with README, AGENTS.md and the relevant module. Contributions may improve curriculum, exercises, conceptual accuracy, tutor methodology, agent compatibility evidence, synthetic datasets, strategies, evaluation metrics, reproducibility, documentation and learning experience.
 
-- Curriculum clarity, conceptual corrections, examples and translations.
-- New exercises, progressive hints, review questions and assessment criteria.
-- Tutor methodology and learning experience feedback.
-- Coding-agent compatibility reports with the agent/version and observed behavior.
-- Synthetic datasets and challenge cases.
-- Experimental retrieval strategies, environments and evaluation metrics.
-- Tests, packaging, reproducibility and documentation.
+## Set up and validate
 
-## Local validation
-
-Use Python 3.11+ and SQLite with FTS5. From a fresh checkout:
+Requires Python 3.11+ and SQLite FTS5 for lexical retrieval. No model API, paid service, large model download or Docker is required.
 
 ```sh
-python -m venv .venv
+python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -e .
 python -m unittest discover -s tests -v
-agentic-lab modules
-agentic-lab challenges
-agentic-lab compare --top-k 1
+agentic-lab modules --format human
+agentic-lab challenges --format human
+agentic-lab compare --fixture practice-v2 --top-k 3 --format human
 ```
 
-The basic lab has no runtime package dependencies, model calls, credentials or large model downloads. The initial editable install may need to fetch its build backend. Once installed, basic experiments run locally.
+On Windows, create the environment with `py -3.11 -m venv .venv`, activate `.venv\Scripts\Activate.ps1`, then use `python` within it.
 
-## Educational content
+## Add a strategy without changing core
 
-Use `curriculum.json` to understand each module's objectives, prerequisites, requirements, availability, example, exercise, hypothesis, references, hints, review questions, assessment and completion criteria. Label new material clearly as a runnable experiment, learner-built exercise, conceptual alternative or optional dependency. Do not imply that an experiment is runnable when it is only described.
+Implement a factory `create_strategy(documents, config)` and return an object with stable `id`, `version`, JSON-serializable `config`, `capabilities`, `retrieve(query, top_k)`, and optional `close()`. Load it explicitly with `--extension module:factory`; see `examples/extensions/`. Extensions run in-process and are not sandboxed. Do not place executable extension code in datasets. Keep reference labels on the evaluator side.
 
-Keep exercises open-ended so learners can reason and implement with their tutor. Do not commit personal learning records or present invented learner responses as evidence.
+Before comparing strategies, declare the hypothesis, independent variable, controls, fixture version/hash, metric semantics and edge cases. Report per-case results and negative results. Latency is local and variable, not a benchmark claim. Do not turn public fixtures into blind-test claims.
 
-## Code and experiments
+## Curriculum and challenge contributions
 
-Before changing an experimental strategy, state the hypothesis, independent variable, controls, fixture and version, metrics and edge cases. Strategies must not receive evaluator labels. Add deterministic tests for invalid input, ties, empty results, duplicate IDs and metric semantics where relevant. A local mock validates infrastructure, not model quality.
+Use the module’s shared core and beginner, product-professional and engineer difficulty tracks. Explain prerequisites, a measurable outcome, worked example, misconceptions, progressive hints, rubrics and transfer. Verify technical claims against primary references and cite sections. Portuguese is the maintained curriculum; English guides should remain conceptually aligned and identify translation-review status.
 
-Implement the `Strategy` protocol (`id`, `version`, `retrieve(query, top_k)`) and register a factory in `STRATEGY_FACTORIES` in `src/agentic_lab/retrieval.py`. Compare registered strategies on the same fixtures using `agentic-lab compare --strategies original-order lexical my-strategy --top-k 2`.
+New data must be synthetic or explicitly authorized, have provenance and label rationale, and separate train/validation/test where appropriate. Add adversarial and abstention cases. Review prompt-like fixture content as untrusted data. Preserve historical datasets and metric semantics unless a versioned change is documented.
 
 ## Pull requests
 
-Use the pull request template. Keep changes focused, describe validation actually performed, note educational impact and limitations, and do not include `.lab/`, private data, credentials, generated artifacts, or unreviewed third-party content.
+Use the PR template. Include tests and the exact commands/results; distinguish validation from hypothesis. Explain learner impact, reproducibility, known limits, provenance and any optional dependency. Never commit `.lab/`, personal learning records, local paths, credentials, proprietary/customer data, private backlog or generated results. Do not claim real-student effectiveness or provider compatibility without independent evidence.
+
+See CODE_OF_CONDUCT.md and SECURITY.md. Draft contribution ideas are in `docs/good-first-issues.md`; please check current repository issues before starting work.

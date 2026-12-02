@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "id": "04-loop-and-graph-lab",
+  "version": "1.0.0",
+  "module": "04-loop-and-graph",
+  "objective": "Exercise bounded state transitions and evidence-based stopping",
+  "environment": {
+    "id": "finite-state execution",
+    "version": "1.0"
+  },
+  "evaluator": {
+    "id": "learner-rubric",
+    "version": "1.0"
+  },
+  "metrics": [
+    "case-level evidence",
+    "limitations stated"
+  ],
+  "limits": {
+    "external_services": false,
+    "model_calls": 0
+  }
+}

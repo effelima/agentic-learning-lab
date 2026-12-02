@@ -1,0 +1,198 @@
+{
+  "schema_version": "1.0",
+  "language": "en",
+  "modules": [
+    {
+      "id": "01-rag",
+      "title": "RAG and knowledge retrieval",
+      "path": "modules/en/01-rag.md",
+      "objectives": [
+        "Distinguish lexical, vector, hybrid retrieval and conditioned generation",
+        "Evaluate precision, recall, MRR and context cost"
+      ],
+      "prerequisites": [
+        "Basic Python, JSONL and command line"
+      ],
+      "capabilities": "Local Python; embedding model optional only for extensions",
+      "availability": "runnable_reference_lab",
+      "example": "Compare the deterministic order control with SQLite FTS5 lexical retrieval on synthetic queries.",
+      "exercise": "Make a top-k prediction, compare strategies, then change a retrieval parameter or implement a tokenizer variant.",
+      "difficulty_tracks": [
+        "beginner",
+        "product",
+        "engineer"
+      ],
+      "references": [
+        "modules/01-rag/REFERENCES.md"
+      ]
+    },
+    {
+      "id": "02-graphrag",
+      "title": "GraphRAG",
+      "path": "modules/en/02-graphrag.md",
+      "objectives": [
+        "Model entities and typed relations with source provenance",
+        "Compare graph traversal with document retrieval"
+      ],
+      "prerequisites": [
+        "Module 1, basic graphs and Python collections"
+      ],
+      "capabilities": "Python; NetworkX optional; Neo4j not required",
+      "availability": "guided_fixture_scaffold",
+      "example": "Represent a hypothesis, action, evidence and outcome as linked records.",
+      "exercise": "Build a small adjacency-list traversal and compare relation recall with lexical retrieval.",
+      "difficulty_tracks": [
+        "beginner",
+        "product",
+        "engineer"
+      ],
+      "references": [
+        "modules/02-graphrag/REFERENCES.md"
+      ]
+    },
+    {
+      "id": "03-harness",
+      "title": "Harness Engineering",
+      "path": "modules/en/03-harness.md",
+      "objectives": [
+        "Separate model behavior from execution controls",
+        "Enforce budgets, validation and idempotency outside prompts"
+      ],
+      "prerequisites": [
+        "Python functions, exceptions and JSON"
+      ],
+      "capabilities": "Python standard library; real model adapter optional",
+      "availability": "guided_fixture_scaffold",
+      "example": "A bounded tool call checks a call budget and idempotency key before an action.",
+      "exercise": "Build a deterministic fake tool runner and inject timeout, retry and duplicate-action cases.",
+      "difficulty_tracks": [
+        "beginner",
+        "product",
+        "engineer"
+      ],
+      "references": [
+        "modules/03-harness/REFERENCES.md"
+      ]
+    },
+    {
+      "id": "04-loop-and-graph",
+      "title": "Loop and graph engineering",
+      "path": "modules/en/04-loop-and-graph.md",
+      "objectives": [
+        "Design bounded agent loops and explicit state transitions",
+        "Handle retries, checkpoints and evidence-based stopping"
+      ],
+      "prerequisites": [
+        "Module 3 and state machines"
+      ],
+      "capabilities": "Python standard library; graph framework optional",
+      "availability": "guided_fixture_scaffold",
+      "example": "Research states move from search to validate, reformulate or stop.",
+      "exercise": "Implement a finite-state investigator with a step limit, checkpoint and insufficient-evidence outcome.",
+      "difficulty_tracks": [
+        "beginner",
+        "product",
+        "engineer"
+      ],
+      "references": [
+        "modules/04-loop-and-graph/REFERENCES.md"
+      ]
+    },
+    {
+      "id": "05-evaluations",
+      "title": "Agent evaluations",
+      "path": "modules/en/05-evaluations.md",
+      "objectives": [
+        "Define measurable outcomes and reference labels",
+        "Separate evaluator inputs from agent inputs and inspect evaluator limits"
+      ],
+      "prerequisites": [
+        "Basic statistics and module 1"
+      ],
+      "capabilities": "Python; model-based judges optional and require calibration",
+      "availability": "guided_fixture_scaffold",
+      "example": "Retrieval labels enter evaluation only after strategy output.",
+      "exercise": "Add cases for contradiction, duplicates and no-answer behavior to a deterministic evaluator.",
+      "difficulty_tracks": [
+        "beginner",
+        "product",
+        "engineer"
+      ],
+      "references": [
+        "modules/05-evaluations/REFERENCES.md"
+      ]
+    },
+    {
+      "id": "06-agent-learning",
+      "title": "Memory and experiential learning",
+      "path": "modules/en/06-agent-learning.md",
+      "objectives": [
+        "Distinguish episodic and semantic memory",
+        "Test whether retrieved experience transfers to held-out tasks"
+      ],
+      "prerequisites": [
+        "Modules 1, 2 and 5"
+      ],
+      "capabilities": "Deterministic records suffice; model evaluation optional",
+      "availability": "guided_fixture_scaffold",
+      "example": "An experience record stores task, action, outcome and validity scope.",
+      "exercise": "Compare no-memory and retrieval-memory baselines on synthetic train and test tasks.",
+      "difficulty_tracks": [
+        "beginner",
+        "product",
+        "engineer"
+      ],
+      "references": [
+        "modules/06-agent-learning/REFERENCES.md"
+      ]
+    },
+    {
+      "id": "07-fine-tuning",
+      "title": "Fine-tuning",
+      "path": "modules/en/07-fine-tuning.md",
+      "objectives": [
+        "Distinguish SFT, LoRA, QLoRA and preference optimization",
+        "Design data splits and evaluate forgetting and generalization"
+      ],
+      "prerequisites": [
+        "Python and basic machine-learning/train-test concepts"
+      ],
+      "capabilities": "Training requires optional packages, suitable hardware and an authorized budget; conceptual path requires none",
+      "availability": "guided_fixture_scaffold",
+      "example": "Audit a small labeled intent dataset and its split without downloading a model.",
+      "exercise": "Inspect leakage in the proposed split, then optionally design a small local training experiment.",
+      "difficulty_tracks": [
+        "beginner",
+        "product",
+        "engineer"
+      ],
+      "references": [
+        "modules/07-fine-tuning/REFERENCES.md"
+      ]
+    },
+    {
+      "id": "08-system-design",
+      "title": "AI system design",
+      "path": "modules/en/08-system-design.md",
+      "objectives": [
+        "Design around quality, latency, cost, privacy and reliability constraints",
+        "Identify failure boundaries, evaluation and operational needs"
+      ],
+      "prerequisites": [
+        "Modules 1–7 or equivalent experience"
+      ],
+      "capabilities": "Architecture exercise can be completed on paper; deployment tooling optional",
+      "availability": "guided_fixture_scaffold",
+      "example": "Compare local deterministic retrieval with a model-backed design under stated constraints.",
+      "exercise": "Create an ADR, threat model, failure table and test plan for a fictional system.",
+      "difficulty_tracks": [
+        "beginner",
+        "product",
+        "engineer"
+      ],
+      "references": [
+        "modules/08-system-design/REFERENCES.md"
+      ]
+    }
+  ]
+}

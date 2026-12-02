@@ -1,6 +1,5 @@
-# Referências
+# Memória e aprendizado experiencial — referências
 
-- https://github.com/mem0ai/mem0
-- https://github.com/langchain-ai/langmem
+Primary sources: Park et al., Generative Agents, §§4–5 (memory stream, retrieval, reflection), https://arxiv.org/abs/2304.03442 ; Packer et al., MemGPT, §§3–4, https://arxiv.org/abs/2310.08560 ; Sutton & Barto, Reinforcement Learning, §1.1, http://incompleteideas.net/book/RLbook2020.pdf
 
-Leia a documentação original e verifique versões e requisitos antes de executar exemplos.
+Consulte as seções indicadas e confirme que a fonte sustenta a afirmação usada. As referências orientam estudo; o conteúdo deste módulo é uma síntese própria, não revisão especializada.

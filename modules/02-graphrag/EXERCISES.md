@@ -1,14 +1,17 @@
-# Laboratório: GraphRAG
+# GraphRAG — atividades
 
-Modele experiências sintéticas com Hypothesis, Action, Evidence e Outcome. Consulte trajetórias semelhantes usando NetworkX antes de experimentar Neo4j e Cypher. Compare com RAG lexical/semântico.
+## Núcleo e trilhas
 
-## Método
+Iniciante: desenhe três nós e quatro arestas tipadas com fonte. Produto: compare cobertura multi-hop com recuperação textual e estime custo de atualização. Engenheiro: implemente traversal limitado que retorna caminho e proveniência; inclua aresta obsoleta e contraditória. Transferência: modele uma rede de dependências inédita e explique por que o caminho não demonstra causalidade.
 
-1. Escreva uma hipótese e uma previsão antes de implementar.
-2. Implemente o baseline e registre o comando para reproduzi-lo.
-3. Modifique uma variável por vez; teste casos de falha.
-4. Compare os resultados e registre suas próprias observações localmente com `agentic-lab progress --module <id> --stage reflect --reflection "..."`. O arquivo `.lab/progress.json` é pessoal e ignorado pelo Git.
+## Desafio de transferência
 
-## Métricas
+modele uma rede de dependências inédita e explique por que o caminho não demonstra causalidade.
 
-Recall de relações, precisão das evidências, custo de construção, latência e comparação com baseline.
+Registre previsão, procedimento, observações e limitações. Não trate fixture pública como benchmark cego.
+
+## Dicas progressivas
+
+1. Liste nós e arestas com tipos antes de percorrer o grafo.
+2. Anexe source_id e intervalo válido à aresta usada no caminho.
+3. Limite hops e compare caminho/proveniência com os trechos documentais originais.

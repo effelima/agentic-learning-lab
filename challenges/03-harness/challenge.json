@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "id": "03-harness-lab",
+  "version": "1.0.0",
+  "module": "03-harness",
+  "objective": "Enforce tool budgets and idempotency under injected failures",
+  "environment": {
+    "id": "fake tool harness",
+    "version": "1.0"
+  },
+  "evaluator": {
+    "id": "learner-rubric",
+    "version": "1.0"
+  },
+  "metrics": [
+    "case-level evidence",
+    "limitations stated"
+  ],
+  "limits": {
+    "external_services": false,
+    "model_calls": 0
+  }
+}

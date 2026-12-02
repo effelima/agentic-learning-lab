@@ -1,14 +1,17 @@
-# Laboratório: RAG e recuperação de conhecimento
+# RAG e recuperação de conhecimento — atividades
 
-Use o corpus sintético em datasets/rag.jsonl. Implemente busca lexical com SQLite FTS5 ou BM25, depois embeddings locais e busca híbrida. Compare top-k e contexto completo com o mesmo gerador (opcional).
+## Núcleo e trilhas
 
-## Método
+Iniciante: execute original-order e lexical na mesma fixture e conte IDs relevantes. Produto: escolha k sob orçamento de contexto e explique o custo de falsos positivos. Engenheiro: implemente variante de tokenização, mantenha dataset fixo e compare por consulta. Desafio de transferência: crie consulta parafraseada e consulta sem resposta; declare rótulos e hipótese antes de rodar.
 
-1. Escreva uma hipótese e uma previsão antes de implementar.
-2. Implemente o baseline e registre o comando para reproduzi-lo.
-3. Modifique uma variável por vez; teste casos de falha.
-4. Compare os resultados e registre suas próprias observações localmente com `agentic-lab progress --module <id> --stage reflect --reflection "..."`. O arquivo `.lab/progress.json` é pessoal e ignorado pelo Git.
+## Desafio de transferência
 
-## Métricas
+Iniciante: execute original-order e lexical na mesma fixture e conte IDs relevantes. Produto: escolha k sob orçamento de contexto e explique o custo de falsos positivos. Engenheiro: implemente variante de tokenização, mantenha dataset fixo e compare por consulta. Desafio de transferência: crie consulta parafraseada e consulta sem resposta; declare rótulos e hipótese antes de rodar.
 
-Recall@k, MRR, tokens de contexto, latência; qualidade/citações se houver gerador. Separe avaliação de retrieval da geração.
+Registre previsão, procedimento, observações e limitações. Não trate fixture pública como benchmark cego.
+
+## Dicas progressivas
+
+1. Compare primeiro os mesmos IDs de consulta e documento.
+2. Calcule a posição do primeiro rótulo relevante e depois precision/recall no mesmo k.
+3. Verifique tokenizer, candidatos e saída por consulta antes de concluir sobre geração.

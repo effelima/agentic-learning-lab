@@ -1,7 +1,13 @@
-# Perguntas de revisão
+# Engenharia de Harness — revisão
 
-1. O que pertence ao modelo e ao harness?
-2. Como evitar execução duplicada?
-3. Como impor orçamento sem confiar no modelo?
+Em que ponto o orçamento é decrementado para evitar concorrência?
+Como distinguir timeout antes e depois do side effect?
+Qual entrada deve ser rejeitada antes da ferramenta?
+O que o mock não permite concluir sobre isolamento?
 
-Responda com suas palavras antes de consultar fontes.
+## Equívocos a corrigir
+
+1. “O prompt é controle de acesso”: instruções podem ser ignoradas; autorização deve ser checada na ferramenta.
+2. “Retry é seguro”: timeout não diz se o efeito ocorreu; use idempotência ou reconciliação.
+3. “Schema válido significa ação autorizada”: validade estrutural não substitui autorização e política.
+4. “Mock comprova segurança real”: só valida as falhas e limites explicitamente simulados.

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 import sqlite3
 from pathlib import Path
@@ -39,8 +40,23 @@ def load_queries(path: Path) -> tuple[list[dict[str, object]], str]:
     rows = read_jsonl(path)
     if any(not isinstance(row, dict) for row in rows):
         raise ValueError("each query fixture line must be a JSON object")
-    if any(not isinstance(row.get("id"), str) or not row["id"] or not isinstance(row.get("query"), str) or not row["query"].strip() or not isinstance(row.get("relevant_ids"), list) or any(not isinstance(item, str) for item in row["relevant_ids"]) for row in rows):
+    if not rows:
+        raise ValueError("query fixture must contain at least one query")
+    allowed = {"id", "query", "relevant_ids", "answerable"}
+    if any(set(row) - allowed for row in rows):
+        unknown = sorted(set().union(*(set(row) - allowed for row in rows)))
+        raise ValueError(f"unknown query fields: {', '.join(unknown)}")
+    if any(not isinstance(row.get("id"), str) or not row["id"] or not isinstance(row.get("query"), str) or not row["query"].strip() or not isinstance(row.get("relevant_ids"), list) or any(not isinstance(item, str) or not item for item in row["relevant_ids"]) for row in rows):
         raise ValueError("queries require non-empty string IDs/text and string relevant_ids")
+    for row in rows:
+        if len(row["relevant_ids"]) != len(set(row["relevant_ids"])):
+            raise ValueError(f"query {row['id']!r} contains duplicate relevant IDs")
+        declared = row.get("answerable", bool(row["relevant_ids"]))
+        if not isinstance(declared, bool):
+            raise ValueError(f"query {row['id']!r} answerable must be boolean")
+        if declared != bool(row["relevant_ids"]):
+            raise ValueError(f"query {row['id']!r} answerable must agree with relevant_ids")
+        row["answerable"] = declared
     ids = [row["id"] for row in rows]
     if len(ids) != len(set(ids)):
         raise ValueError("query fixture contains duplicate query IDs")
@@ -74,6 +90,8 @@ class StaticRetrievalEnvironment:
 class OriginalOrder:
     id = "original-order"
     version = "1.0"
+    config = {"ranking": "original corpus order"}
+    capabilities = ["deterministic", "ranked-results"]
 
     def __init__(self, documents: list[Document]):
         self.documents = documents
@@ -82,10 +100,15 @@ class OriginalOrder:
         validate_search(query, top_k)
         return [Retrieval(doc.id, None) for doc in self.documents[:top_k]]
 
+    def tie_diagnostics(self, query: str, top_k: int) -> dict[str, object]:
+        return {"known": False, "tie_groups": [], "at_cutoff": None, "reason": "strategy does not expose comparable scores"}
+
 
 class LexicalSearch:
-    id = "lexical-fts5"
+    id = "lexical"
     version = "1.0"
+    config = {"engine": "SQLite FTS5", "ranking": "BM25", "tie_break": "document_id ascending"}
+    capabilities = ["deterministic", "ranked-results", "tie-diagnostics"]
 
     def __init__(self, documents: list[Document]):
         self.db = sqlite3.connect(":memory:")
@@ -107,6 +130,31 @@ class LexicalSearch:
             (match, top_k),
         ).fetchall()
         return [Retrieval(doc_id, -float(rank)) for doc_id, rank in rows]
+
+    def tie_diagnostics(self, query: str, top_k: int) -> dict[str, object]:
+        validate_search(query, top_k)
+        tokens = TOKEN_RE.findall(query)
+        if not tokens:
+            return {"known": True, "tie_groups": [], "at_cutoff": False}
+        match = " OR ".join('"' + token.replace('"', '""') + '"' for token in tokens)
+        rows = self.db.execute(
+            "SELECT id, bm25(docs) AS rank FROM docs WHERE docs MATCH ? ORDER BY rank ASC, id ASC",
+            (match,),
+        ).fetchall()
+        candidates = [(doc_id, -float(rank)) for doc_id, rank in rows]
+        groups: list[dict[str, object]] = []
+        start = 0
+        while start < len(candidates):
+            end = start + 1
+            while end < len(candidates) and math.isclose(candidates[start][1], candidates[end][1], rel_tol=1e-12, abs_tol=1e-15):
+                end += 1
+            if end - start > 1:
+                groups.append({"document_ids": [item[0] for item in candidates[start:end]],
+                               "rank_start": start + 1, "rank_end": end, "score": candidates[start][1]})
+            start = end
+        at_cutoff = any(group["rank_start"] <= top_k < group["rank_end"] for group in groups)
+        return {"known": True, "tie_groups": groups, "at_cutoff": at_cutoff,
+                "candidate_count": len(candidates), "tie_break": "document_id ascending"}
 
     def close(self) -> None:
         self.db.close()

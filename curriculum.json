@@ -14,261 +14,333 @@
         "Python básico",
         "JSONL e linha de comando"
       ],
-      "capabilities": "local Python; optional embedding model only for extension",
+      "capabilities": "Python local; modelo de embeddings opcional apenas para extensão",
       "availability": "runnable_reference_lab",
-      "example": "Compare original-order and SQLite FTS5 results for the four synthetic queries.",
-      "exercise": "State a top-k prediction, run both strategies, then change one retrieval parameter or implement a tokenizer variant.",
-      "hypothesis": "Increasing k increases recall while reducing precision and increasing context.",
+      "example": "Compare o controle pela ordem original com a busca lexical SQLite FTS5 em consultas sintéticas.",
+      "exercise": "Declare previsão de top-k, execute duas estratégias e altere um parâmetro ou implemente uma variante de tokenização.",
+      "hypothesis": "Aumentar k tende a elevar recall e contexto, mas também pode reduzir precisão.",
       "review": [
         "Por que similaridade não garante relevância?",
         "Como escolher chunk size e k?",
         "Qual a diferença entre RAG e compactação?"
       ],
       "hints": [
-        "Compare the same query across the two strategies.",
-        "Count relevant IDs among the first k results.",
-        "Trace the lexical rank back to token overlap and tie-breaking."
+        "Compare a mesma consulta nas duas estratégias.",
+        "Conte os IDs relevantes entre os primeiros k.",
+        "Relacione a posição lexical à sobreposição de tokens e ao desempate."
       ],
-      "assessment": "Learner explains a prediction, interprets a real comparison and names a limitation.",
-      "completion": "Own explanation, prediction, actual run, reflection and explicit learner confirmation.",
+      "assessment": "Explica a previsão, interpreta comparação observada e declara uma limitação.",
+      "completion": "Explicação própria, previsão, execução real, reflexão e confirmação explícita.",
       "references": [
         "modules/01-rag/REFERENCES.md"
       ],
-      "technical_requirements": "local Python; optional embedding model only for extension"
+      "technical_requirements": "Python local; modelo de embeddings opcional apenas para extensão",
+      "language_paths": {
+        "pt-BR": "modules/01-rag",
+        "en": "modules/en/01-rag.md"
+      },
+      "difficulty_tracks": [
+        "beginner",
+        "product",
+        "engineer"
+      ]
     },
     {
       "id": "02-graphrag",
       "title": "GraphRAG",
       "path": "modules/02-graphrag",
       "objectives": [
-        "Model entities and typed relations with provenance",
-        "Compare graph traversal with document retrieval"
+        "Modelar entidades e relações tipadas com proveniência de origem",
+        "Comparar traversal de grafo com recuperação documental"
       ],
       "prerequisites": [
-        "Module 1",
-        "Basic graphs and Python collections"
+        "Módulo 1",
+        "Grafos básicos e coleções Python"
       ],
-      "capabilities": "Python; NetworkX optional; Neo4j not required",
-      "availability": "guided_learner_built",
-      "example": "Represent a hypothesis, action, evidence and outcome as linked records.",
-      "exercise": "Build a small adjacency-list retriever and test relation recall against lexical retrieval.",
-      "hypothesis": "A graph path improves multi-hop evidence retrieval but can add irrelevant neighbors.",
+      "capabilities": "Python; NetworkX opcional; Neo4j não é necessário",
+      "availability": "guided_fixture_scaffold",
+      "example": "Represente hipótese, ação, evidência e resultado como registros ligados.",
+      "exercise": "Construa recuperação simples por lista de adjacência e compare cobertura de relações com busca lexical.",
+      "hypothesis": "Um caminho no grafo pode recuperar evidência multi-hop, mas também vizinhos irrelevantes.",
       "review": [
         "Quando grafo supera busca vetorial?",
         "Como representar fonte e validade?",
         "Como evitar inferir causalidade de correlação?"
       ],
       "hints": [
-        "Define node and edge IDs first.",
-        "Keep source IDs on each edge.",
-        "Measure useful and irrelevant nodes separately."
+        "Defina IDs de nós e relações primeiro.",
+        "Mantenha IDs de fonte nas relações.",
+        "Meça nós úteis e irrelevantes separadamente."
       ],
-      "assessment": "Correctly distinguishes graph facts, paths, provenance and causal claims.",
-      "completion": "Explain trade-offs and evaluate a learner-built graph on declared cases.",
+      "assessment": "Distingue fatos no grafo, caminhos, proveniência e alegações causais.",
+      "completion": "Explica trade-offs e avalia o grafo construído em casos declarados.",
       "references": [
         "modules/02-graphrag/REFERENCES.md"
       ],
-      "technical_requirements": "Python; NetworkX optional; Neo4j not required"
+      "technical_requirements": "Python; NetworkX opcional; Neo4j não é necessário",
+      "language_paths": {
+        "pt-BR": "modules/02-graphrag",
+        "en": "modules/en/02-graphrag.md"
+      },
+      "difficulty_tracks": [
+        "beginner",
+        "product",
+        "engineer"
+      ]
     },
     {
       "id": "03-harness",
-      "title": "Harness Engineering",
+      "title": "Engenharia de Harness",
       "path": "modules/03-harness",
       "objectives": [
-        "Separate model behavior from execution controls",
-        "Enforce budgets, validation and idempotency outside prompts"
+        "Separar comportamento do modelo dos controles de execução",
+        "Aplicar orçamento, validação e idempotência fora dos prompts"
       ],
       "prerequisites": [
-        "Python functions, exceptions and JSON"
+        "Funções Python, exceções e JSON"
       ],
-      "capabilities": "Python standard library; real model adapter optional",
-      "availability": "guided_learner_built",
-      "example": "A bounded tool call checks a call budget and idempotency key before performing an action.",
-      "exercise": "Build a deterministic fake tool runner and inject timeout, retry and duplicate-action cases.",
-      "hypothesis": "A harness-level budget remains enforceable even when the agent requests extra calls.",
+      "capabilities": "Biblioteca padrão do Python; adaptador de modelo real opcional",
+      "availability": "guided_fixture_scaffold",
+      "example": "Uma chamada de ferramenta limitada verifica orçamento e chave de idempotência antes da ação.",
+      "exercise": "Construa executor falso determinístico e injete timeout, retry e ação duplicada.",
+      "hypothesis": "O limite no harness permanece aplicável mesmo que o agente peça chamadas adicionais.",
       "review": [
         "O que pertence ao modelo e ao harness?",
         "Como evitar execução duplicada?",
         "Como impor orçamento sem confiar no modelo?"
       ],
       "hints": [
-        "Put the check at the tool boundary.",
-        "Record the key before returning success.",
-        "Test a repeated key and an exhausted budget."
+        "Coloque a verificação no limite da ferramenta.",
+        "Registre a chave antes de confirmar sucesso.",
+        "Teste chave repetida e orçamento esgotado."
       ],
-      "assessment": "Demonstrates limits with failure-injection cases and identifies the mock's ceiling.",
-      "completion": "Explain the boundary and show passing deterministic failure cases.",
+      "assessment": "Demonstra limites com falhas injetadas e identifica o limite do mock.",
+      "completion": "Explica a fronteira e mostra casos de falha determinísticos aprovados.",
       "references": [
         "modules/03-harness/REFERENCES.md"
       ],
-      "technical_requirements": "Python standard library; real model adapter optional"
+      "technical_requirements": "Biblioteca padrão do Python; adaptador de modelo real opcional",
+      "language_paths": {
+        "pt-BR": "modules/03-harness",
+        "en": "modules/en/03-harness.md"
+      },
+      "difficulty_tracks": [
+        "beginner",
+        "product",
+        "engineer"
+      ]
     },
     {
       "id": "04-loop-and-graph",
-      "title": "Loop e Graph Engineering",
+      "title": "Engenharia de loops e grafos",
       "path": "modules/04-loop-and-graph",
       "objectives": [
-        "Design bounded agent loops and explicit state transitions",
-        "Handle retries, checkpoints and evidence-based stopping"
+        "Projetar loops limitados e transições explícitas de estado",
+        "Tratar retries, checkpoints e parada baseada em evidência"
       ],
       "prerequisites": [
-        "Module 3",
-        "State machines"
+        "Módulo 3",
+        "Máquinas de estado"
       ],
-      "capabilities": "Python standard library; graph framework optional",
-      "availability": "guided_learner_built",
-      "example": "Research states move from search to validate, reformulate or stop.",
-      "exercise": "Implement a finite-state investigator with maximum steps, checkpoint and an abstention path.",
-      "hypothesis": "Explicit stopping conditions reduce runaway calls without lowering supported completion.",
+      "capabilities": "Biblioteca padrão do Python; framework de grafos opcional",
+      "availability": "guided_fixture_scaffold",
+      "example": "Estados de pesquisa avançam para buscar, validar, reformular ou parar.",
+      "exercise": "Implemente investigador de estados finitos com limite de passos, checkpoint e abstenção.",
+      "hypothesis": "Condições explícitas de parada reduzem chamadas sem eliminar conclusões sustentadas.",
       "review": [
         "Como evitar loops infinitos?",
         "Qual a diferença entre retry e replanejamento?",
         "Quando grafo explícito é melhor que loop livre?"
       ],
       "hints": [
-        "List states and transitions before code.",
-        "Make the step budget a separate guard.",
-        "Include evidence-insufficient as a terminal outcome."
+        "Liste estados e transições antes do código.",
+        "Separe o limite de passos da lógica de estado.",
+        "Inclua evidência insuficiente como resultado terminal."
       ],
-      "assessment": "Tests loop bounds, transitions and recovery from a failed action.",
-      "completion": "Explain why each terminal state exists and inspect real run traces.",
+      "assessment": "Testa limites, transições e recuperação após falha.",
+      "completion": "Explica estados terminais e inspeciona rastros reais.",
       "references": [
         "modules/04-loop-and-graph/REFERENCES.md"
       ],
-      "technical_requirements": "Python standard library; graph framework optional"
+      "technical_requirements": "Biblioteca padrão do Python; framework de grafos opcional",
+      "language_paths": {
+        "pt-BR": "modules/04-loop-and-graph",
+        "en": "modules/en/04-loop-and-graph.md"
+      },
+      "difficulty_tracks": [
+        "beginner",
+        "product",
+        "engineer"
+      ]
     },
     {
       "id": "05-evaluations",
-      "title": "Agent Evals",
+      "title": "Avaliação de agentes",
       "path": "modules/05-evaluations",
       "objectives": [
-        "Define measurable task outcomes and reference labels",
-        "Separate evaluator inputs from agent inputs and inspect evaluator limits"
+        "Definir resultados mensuráveis e rótulos de referência",
+        "Separar entradas do avaliador e do agente e inspecionar limites do avaliador"
       ],
       "prerequisites": [
-        "Basic statistics",
-        "Module 1"
+        "Estatística básica",
+        "Módulo 1"
       ],
-      "capabilities": "Python; judge models optional and require calibration",
-      "availability": "guided_learner_built",
-      "example": "Retrieval metrics in the runnable first lab use labels only after strategy output.",
-      "exercise": "Add cases for contradictory evidence, duplicates and no-answer behavior to a deterministic evaluator.",
-      "hypothesis": "An explicit no-answer case exposes unsupported-answer failures hidden by average accuracy.",
+      "capabilities": "Python; avaliadores baseados em modelo são opcionais e exigem calibração",
+      "availability": "guided_fixture_scaffold",
+      "example": "O laboratório de recuperação usa rótulos somente depois da saída da estratégia.",
+      "exercise": "Adicione casos de contradição, duplicatas e ausência de resposta a avaliador determinístico.",
+      "hypothesis": "Casos explícitos sem resposta revelam erros de resposta não sustentada ocultos pela média.",
       "review": [
         "Como medir qualidade sem viés do avaliador?",
         "Como detectar regressões?",
         "Quando um agente deve se abster?"
       ],
       "hints": [
-        "Define expected behavior before running.",
-        "Track each case separately.",
-        "Inspect false positives as well as averages."
+        "Defina o comportamento esperado antes de executar.",
+        "Acompanhe cada caso individualmente.",
+        "Inspecione falsos positivos e falsos negativos."
       ],
-      "assessment": "States metric denominator, edge cases and whether the test set is blind.",
-      "completion": "Provide evaluator cases, observed results and limitations.",
+      "assessment": "Declara denominador da métrica, casos limite e se o conjunto é cego.",
+      "completion": "Apresenta casos, resultados observados e limitações.",
       "references": [
         "modules/05-evaluations/REFERENCES.md"
       ],
-      "technical_requirements": "Python; judge models optional and require calibration"
+      "technical_requirements": "Python; avaliadores baseados em modelo são opcionais e exigem calibração",
+      "language_paths": {
+        "pt-BR": "modules/05-evaluations",
+        "en": "modules/en/05-evaluations.md"
+      },
+      "difficulty_tracks": [
+        "beginner",
+        "product",
+        "engineer"
+      ]
     },
     {
       "id": "06-agent-learning",
       "title": "Memória e aprendizado experiencial",
       "path": "modules/06-agent-learning",
       "objectives": [
-        "Distinguish episodic and semantic memory",
-        "Test whether retrieved experience transfers to held-out tasks"
+        "Distinguir memória episódica e semântica",
+        "Testar transferência de experiências recuperadas para tarefas reservadas"
       ],
       "prerequisites": [
-        "Modules 1, 2 and 5"
+        "Módulos 1, 2 e 5"
       ],
-      "capabilities": "Deterministic records are sufficient; model evaluation optional",
-      "availability": "conceptual_deterministic_alternative",
-      "example": "A local experience record stores task, action, outcome and validity scope.",
-      "exercise": "Compare no memory with a simple retrieval memory on synthetic train/test task splits.",
-      "hypothesis": "Useful memory improves held-out success only when task similarity and memory validity are controlled.",
+      "capabilities": "Registros determinísticos bastam; avaliação de modelo é opcional",
+      "availability": "guided_fixture_scaffold",
+      "example": "Registro local guarda tarefa, ação, resultado e escopo de validade.",
+      "exercise": "Compare ausência de memória com recuperação de experiências em tarefas sintéticas de treino e teste.",
+      "hypothesis": "Memória útil melhora transferência somente com similaridade e validade controladas.",
       "review": [
         "Como provar melhoria fora do conjunto de treino?",
         "Como detectar memória falsa ou obsoleta?",
         "Qual a diferença entre adaptação e aprendizagem paramétrica?"
       ],
       "hints": [
-        "Keep test tasks out of memory construction.",
-        "Store provenance and timestamp/scope.",
-        "Report negative transfer, not just average gain."
+        "Mantenha tarefas de teste fora da construção da memória.",
+        "Registre proveniência e escopo.",
+        "Relate transferência negativa, não só ganhos médios."
       ],
-      "assessment": "Controls task split and describes stale-memory risks.",
-      "completion": "Present a controlled comparison or explain why the proposed test is insufficient.",
+      "assessment": "Controla a divisão de tarefas e descreve riscos de memória obsoleta.",
+      "completion": "Apresenta comparação controlada ou explica por que o teste é insuficiente.",
       "references": [
         "modules/06-agent-learning/REFERENCES.md"
       ],
-      "technical_requirements": "Deterministic records are sufficient; model evaluation optional"
+      "technical_requirements": "Registros determinísticos bastam; avaliação de modelo é opcional",
+      "language_paths": {
+        "pt-BR": "modules/06-agent-learning",
+        "en": "modules/en/06-agent-learning.md"
+      },
+      "difficulty_tracks": [
+        "beginner",
+        "product",
+        "engineer"
+      ]
     },
     {
       "id": "07-fine-tuning",
-      "title": "Fine-tuning",
+      "title": "Ajuste fino",
       "path": "modules/07-fine-tuning",
       "objectives": [
-        "Distinguish SFT, LoRA, QLoRA and preference optimization",
-        "Design data splits and evaluate forgetting and generalization"
+        "Distinguir SFT, LoRA, QLoRA e otimização por preferências",
+        "Projetar divisões de dados e avaliar esquecimento e generalização"
       ],
       "prerequisites": [
-        "Python; basic ML and train/test concepts"
+        "Python e conceitos básicos de ML e treino/teste"
       ],
-      "capabilities": "Training requires optional packages, suitable hardware and explicit budget; conceptual path needs none",
-      "availability": "conceptual_only_optional_hardware",
-      "example": "Reason through a small labeled intent dataset and leakage risks without downloading a model.",
-      "exercise": "Audit a proposed train/validation/test split, then optionally run a small local training experiment if resources are approved.",
-      "hypothesis": "More training examples improve held-out behavior only when labels and split avoid leakage.",
+      "capabilities": "Treino exige pacotes opcionais, hardware adequado e orçamento autorizado; trilha conceitual não exige isso",
+      "availability": "guided_fixture_scaffold",
+      "example": "Analise um conjunto rotulado pequeno e riscos de vazamento sem baixar modelo.",
+      "exercise": "Audite uma divisão treino/validação/teste e projete treino local opcional se houver recursos autorizados.",
+      "hypothesis": "Mais exemplos só melhoram generalização quando rótulos e divisão evitam vazamento.",
       "review": [
         "Quando fine-tuning é melhor que RAG?",
         "O que LoRA realmente treina?",
         "Como detectar vazamento e catastrophic forgetting?"
       ],
       "hints": [
-        "Describe the intended behavior change first.",
-        "Check duplicates across splits.",
-        "Compare old and target tasks after adaptation."
+        "Descreva primeiro a mudança de comportamento desejada.",
+        "Procure duplicatas entre as divisões.",
+        "Compare tarefas antigas e alvo após adaptação."
       ],
-      "assessment": "Names compute/data constraints and does not infer LLM quality from a mock.",
-      "completion": "Defend an adaptation choice and disclose any unrun hardware-dependent validation.",
+      "assessment": "Declara custos de dados e computação e não infere qualidade de LLM a partir de mock.",
+      "completion": "Defende escolha de adaptação e divulga validações não executadas.",
       "references": [
         "modules/07-fine-tuning/REFERENCES.md"
       ],
-      "technical_requirements": "Training requires optional packages, suitable hardware and explicit budget; conceptual path needs none"
+      "technical_requirements": "Treino exige pacotes opcionais, hardware adequado e orçamento autorizado; trilha conceitual não exige isso",
+      "language_paths": {
+        "pt-BR": "modules/07-fine-tuning",
+        "en": "modules/en/07-fine-tuning.md"
+      },
+      "difficulty_tracks": [
+        "beginner",
+        "product",
+        "engineer"
+      ]
     },
     {
       "id": "08-system-design",
-      "title": "AI System Design",
+      "title": "Design de sistemas de IA",
       "path": "modules/08-system-design",
       "objectives": [
-        "Design a system around quality, latency, cost, privacy and reliability constraints",
-        "Identify failure boundaries, evaluation and operational needs"
+        "Projetar sistemas segundo qualidade, latência, custo, privacidade e confiabilidade",
+        "Identificar fronteiras de falha, avaliação e necessidades operacionais"
       ],
       "prerequisites": [
-        "Modules 1–7 or equivalent experience"
+        "Módulos 1–7 ou experiência equivalente"
       ],
-      "capabilities": "Architecture exercise can be completed on paper; deployment tooling optional",
-      "availability": "guided_design_exercise",
-      "example": "Compare local deterministic retrieval with a managed model-backed design under explicit constraints.",
-      "exercise": "Produce an architecture decision record, threat model, failure table and test plan for an investigator.",
-      "hypothesis": "A design with explicit budgets and failure paths has fewer unbounded operational risks.",
+      "capabilities": "Exercício de arquitetura pode ser feito no papel; ferramentas de implantação são opcionais",
+      "availability": "guided_fixture_scaffold",
+      "example": "Compare recuperação local determinística com desenho baseado em modelo gerenciado sob restrições explícitas.",
+      "exercise": "Produza ADR, modelo de ameaças, tabela de falhas e plano de testes para sistema fictício.",
+      "hypothesis": "Orçamentos e caminhos de falha explícitos reduzem riscos operacionais sem limite.",
       "review": [
         "Como dimensionar concorrência?",
         "Quando usar modelo menor ou maior?",
         "Quais falhas exigem fail-closed?"
       ],
       "hints": [
-        "Write requirements before choosing vendors.",
-        "Trace data and trust boundaries.",
-        "Pair each failure with detection and recovery."
+        "Escreva requisitos antes de escolher fornecedor.",
+        "Rastreie fluxo de dados e fronteiras de confiança.",
+        "Associe detecção e recuperação a cada falha."
       ],
-      "assessment": "Trade-offs cite requirements and measurable acceptance criteria.",
-      "completion": "Review the design against failure, privacy, evaluation and operating constraints.",
+      "assessment": "Trade-offs citam requisitos e critérios de aceitação mensuráveis.",
+      "completion": "Revisa o design quanto a falhas, privacidade, avaliação e limites operacionais.",
       "references": [
         "modules/08-system-design/REFERENCES.md"
       ],
-      "technical_requirements": "Architecture exercise can be completed on paper; deployment tooling optional"
+      "technical_requirements": "Exercício de arquitetura pode ser feito no papel; ferramentas de implantação são opcionais",
+      "language_paths": {
+        "pt-BR": "modules/08-system-design",
+        "en": "modules/en/08-system-design.md"
+      },
+      "difficulty_tracks": [
+        "beginner",
+        "product",
+        "engineer"
+      ]
     }
   ]
 }

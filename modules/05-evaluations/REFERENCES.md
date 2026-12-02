@@ -1,6 +1,5 @@
-# Referências
+# Avaliação de agentes — referências
 
-- https://github.com/UKGovernmentBEIS/inspect_ai
-- https://github.com/openai/evals
+Primary sources: OpenAI Evals, “Components of an eval”, https://platform.openai.com/docs/guides/evals ; Zheng et al., Judging LLM-as-a-Judge, §§3–4, https://arxiv.org/abs/2306.05685 ; Liang et al., HELM, §§2–3, https://arxiv.org/abs/2211.09110
 
-Leia a documentação original e verifique versões e requisitos antes de executar exemplos.
+Consulte as seções indicadas e confirme que a fonte sustenta a afirmação usada. As referências orientam estudo; o conteúdo deste módulo é uma síntese própria, não revisão especializada.

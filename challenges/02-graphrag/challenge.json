@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "id": "02-graphrag-lab",
+  "version": "1.0.0",
+  "module": "02-graphrag",
+  "objective": "Graph path provenance",
+  "environment": {
+    "id": "graph traversal",
+    "version": "1.0"
+  },
+  "evaluator": {
+    "id": "learner-rubric",
+    "version": "1.0"
+  },
+  "metrics": [
+    "case-level evidence",
+    "limitations stated"
+  ],
+  "limits": {
+    "external_services": false,
+    "model_calls": 0
+  }
+}

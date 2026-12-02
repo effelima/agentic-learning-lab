@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "id": "05-evaluations-lab",
+  "version": "1.0.0",
+  "module": "05-evaluations",
+  "objective": "Judge explicit synthetic outcome cases",
+  "environment": {
+    "id": "deterministic evaluator",
+    "version": "1.0"
+  },
+  "evaluator": {
+    "id": "learner-rubric",
+    "version": "1.0"
+  },
+  "metrics": [
+    "case-level evidence",
+    "limitations stated"
+  ],
+  "limits": {
+    "external_services": false,
+    "model_calls": 0
+  }
+}

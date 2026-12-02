@@ -1,7 +1,13 @@
-# Perguntas de revisão
+# Avaliação de agentes — revisão
 
-1. Como medir qualidade sem viés do avaliador?
-2. Como detectar regressões?
-3. Quando um agente deve se abster?
+Qual é a unidade de análise e o denominador?
+O que a métrica não observa?
+Como ocultar respostas esperadas do sistema e do avaliador?
+Que divergência entre juiz e referência exige revisão?
 
-Responda com suas palavras antes de consultar fontes.
+## Equívocos a corrigir
+
+1. “Média alta implica confiabilidade”: poucos casos graves podem ficar ocultos; inspecione distribuição e falhas.
+2. “LLM juiz é objetivo”: instruções e vieses do juiz afetam rótulos; valide contra humanos/controles.
+3. “Resposta correta prova processo seguro”: trajetória pode conter ação indevida antes da resposta.
+4. “Divisão por arquivo evita vazamento”: duplicatas e conhecimento prévio atravessam splits.

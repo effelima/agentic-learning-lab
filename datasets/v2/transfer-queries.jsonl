@@ -1,0 +1,4 @@
+{"id":"transfer-01","query":"Can I extend the return date on an item I borrowed?","answerable":true,"relevant_ids":["l1"]}
+{"id":"transfer-02","query":"Will I be notified when a held copy can be collected?","answerable":true,"relevant_ids":["l2"]}
+{"id":"transfer-03","query":"Is there a charge if I bring a book back late?","answerable":true,"relevant_ids":["l3"]}
+{"id":"transfer-04","query":"How do I change the email address on my profile?","answerable":true,"relevant_ids":["l4"]}

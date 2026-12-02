@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "id": "08-system-design-lab",
+  "version": "1.0.0",
+  "module": "08-system-design",
+  "objective": "Design a constrained local evidence system",
+  "environment": {
+    "id": "ADR and threat model",
+    "version": "1.0"
+  },
+  "evaluator": {
+    "id": "learner-rubric",
+    "version": "1.0"
+  },
+  "metrics": [
+    "case-level evidence",
+    "limitations stated"
+  ],
+  "limits": {
+    "external_services": false,
+    "model_calls": 0
+  }
+}

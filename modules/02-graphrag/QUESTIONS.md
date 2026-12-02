@@ -1,7 +1,13 @@
-# Perguntas de revisão
+# GraphRAG — revisão
 
-1. Quando grafo supera busca vetorial?
-2. Como representar fonte e validade?
-3. Como evitar inferir causalidade de correlação?
+Que campos permitem auditar uma aresta até a fonte original?
+Como tratar duas relações contraditórias com períodos distintos?
+Quando retrieval documental é uma baseline mais apropriada?
+Qual erro de extração se propaga mais no seu grafo?
 
-Responda com suas palavras antes de consultar fontes.
+## Equívocos a corrigir
+
+1. “Caminho prova causalidade”: aresta e sequência só codificam relações declaradas; causalidade exige desenho de evidência próprio.
+2. “Entidades com mesmo nome são iguais”: aliases e homônimos requerem resolução contextual e confiança explícita.
+3. “GraphRAG é sempre melhor em perguntas globais”: sumarização de comunidades custa e pode omitir exceções; compare com corpus e consulta fixos.
+4. “Mais hops dão mais contexto”: também ampliam ruído e combinações espúrias.
