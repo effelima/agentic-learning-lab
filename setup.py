@@ -9,6 +9,7 @@ RESOURCE_FILES = [
     "CONTRIBUTING.md", "CODE_OF_CONDUCT.md", "SECURITY.md", "CHANGELOG.md",
     "curriculum.json", "curriculum.en.json",
     "docs/DEMO.md", "docs/ARCHITECTURE.md", "docs/PUBLICATION_MANIFEST.md",
+    "docs/SEMANTIC_RETRIEVAL.md", "docs/SEMANTIC_RETRIEVAL_RESULTS.md",
     "docs/evaluation-protocol.md", "docs/agent-compatibility-template.md",
     "docs/metrics-and-fixtures.md", "docs/good-first-issues.md",
     "challenges/retrieval-basics.json",
@@ -34,6 +35,7 @@ for module in MODULES:
     for name in ("THEORY.md", "EXERCISES.md", "QUESTIONS.md", "REFERENCES.md", "TUTOR_GUIDE.md"):
         RESOURCE_FILES.append(f"modules/{module}/{name}")
     RESOURCE_FILES.append(f"modules/en/{module}.md")
+RESOURCE_FILES.append("modules/01-rag/RESULTS.md")
 
 paths = [Path(name) for name in RESOURCE_FILES]
 missing = [str(path) for path in paths if not path.is_file() or path.is_symlink()]

@@ -17,8 +17,12 @@ def build_strategy(
     config: dict[str, Any] | None = None,
 ) -> Strategy:
     if extension is None:
+        if strategy_id in {"semantic", "hybrid"}:
+            from .semantic import HybridSearch, SemanticSearch
+
+            return (SemanticSearch if strategy_id == "semantic" else HybridSearch)(documents, config or {})
         if config:
-            raise ValueError("built-in strategies do not accept configuration; pass --extension for a configurable strategy")
+            raise ValueError("this built-in strategy does not accept configuration")
         try:
             return STRATEGY_FACTORIES[strategy_id](documents)
         except KeyError as exc:

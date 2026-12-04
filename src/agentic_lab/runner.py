@@ -45,12 +45,15 @@ def run(strategy_id: str, top_k: int, corpus_path: Path = DATA / "rag.jsonl", qu
     trace: list[dict[str, Any]] = []
     tie_diagnostics: dict[str, Any] = {}
     start = time.perf_counter_ns()
+    retrieval_elapsed_ns = 0
     try:
         for row in queries:
             qid, query = str(row["id"]), str(row["query"])
             action = Action(qid, query, top_k)
             request = environment.step(action)
+            retrieval_start = time.perf_counter_ns()
             results = strategy.retrieve(request.query, top_k)
+            retrieval_elapsed_ns += time.perf_counter_ns() - retrieval_start
             validate_results(results, top_k, documents_by_id)
             output[qid] = [item.document_id for item in results]
             retrieved[qid] = [{"document_id": item.document_id, "score": item.score} for item in results]
@@ -73,7 +76,14 @@ def run(strategy_id: str, top_k: int, corpus_path: Path = DATA / "rag.jsonl", qu
                                    "implementation": platform.python_implementation()},
                        "corpus_name": corpus_path.name, "query_dataset_name": query_path.name,
                        "limits": config.limits, "environment_config": config.environment_config,
-                       "strategy_config": config.strategy_config, "extension": extension}
+                       "strategy_config": config.strategy_config, "extension": extension,
+                       "retrieval_runtime": {
+                           "query_retrieval_latency_ms": retrieval_elapsed_ns / 1_000_000,
+                           "model_load_ms": getattr(strategy, "model_load_ms", None),
+                           "indexing_ms": getattr(strategy, "indexing_ms", None),
+                           "index_size_bytes": getattr(strategy, "index_size_bytes", None),
+                           "embedding_index_cache_hit": getattr(strategy, "cache_hit", None),
+                       }}
         return RunResult("2.0", str(uuid.uuid4()), {"id": challenge.id, "version": challenge.version},
                          {"id": environment.id, "version": environment.version}, corpus_hash,
                          {"id": strategy.id, "version": strategy.version, "capabilities": list(getattr(strategy, "capabilities", []))},

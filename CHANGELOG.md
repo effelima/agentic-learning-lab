@@ -1,6 +1,14 @@
 # Changelog
 
-## v0.2.0-alpha — unreleased candidate
+## v0.3.0-alpha
+
+- Added opt-in local multilingual embeddings with FastEmbed, cosine similarity and persistent corpus/model/config-keyed vector cache.
+- Added hybrid lexical/semantic retrieval with configurable Reciprocal Rank Fusion and four-strategy experiment comparisons.
+- Recorded real-model results, provenance, cold/warm indexing and retrieval costs, per-query trade-offs and offline validation.
+- Expanded the bilingual RAG lesson with observed semantic and hybrid failures and limitations.
+- Basic installation remains dependency-free; model download remains an explicit command.
+
+## v0.2.0-alpha
 
 - Reworked package resource installation, local progress schema, retrieval evaluation semantics and explicit strategy extensions.
 - Added synthetic v2 practice/transfer retrieval fixtures and minimal module challenge fixtures.

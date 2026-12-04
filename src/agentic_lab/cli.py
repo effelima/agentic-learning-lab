@@ -11,6 +11,7 @@ from pathlib import Path
 from .progress import add_note, accept_legacy, load, resolve_progress_path, save, select_module
 from .resources import path as resource_path
 from .runner import DATA, compare, export, run
+from .semantic import DEFAULT_CACHE, DEFAULT_MODEL, FastEmbedEncoder
 
 
 def _display_metric(value: float | None) -> str:
@@ -37,7 +38,7 @@ def parser() -> argparse.ArgumentParser:
     experiment.add_argument("--extension", help="explicit local extension factory as module:factory")
     experiment.add_argument("--strategy-config", help="JSON object passed to an explicit extension")
     experiment.add_argument("--format", choices=("json", "human"), default="json")
-    comparison = commands.add_parser("compare", help="compare both strategies on identical queries")
+    comparison = commands.add_parser("compare", help="compare selected strategies on identical queries")
     comparison.add_argument("--top-k", type=int, default=3)
     comparison.add_argument("--strategies", nargs="+", default=["original-order", "lexical"])
     comparison.add_argument("--extension", action="append", default=[], metavar="ID=MODULE:FACTORY")
@@ -47,6 +48,9 @@ def parser() -> argparse.ArgumentParser:
     comparison.add_argument("--fixture", choices=("historical-v1", "practice-v2", "transfer-v2"), help="use an included, versioned dataset pair")
     comparison.add_argument("--output", type=Path)
     comparison.add_argument("--format", choices=("json", "human"), default="json")
+    download = commands.add_parser("download-model", help="explicitly download the optional local semantic model")
+    download.add_argument("--confirm-download", action="store_true", help="authorize downloading the configured public model")
+    download.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE)
     progress = commands.add_parser("progress", help="inspect or update local learner progress")
     progress.add_argument("--module")
     progress.add_argument("--stage")
@@ -112,6 +116,12 @@ def main(argv: list[str] | None = None) -> int:
                     print(f"{module['id']:20} {module['title']} — {module['availability']}")
             else:
                 print(json.dumps(manifest, ensure_ascii=False, indent=2))
+        elif args.command == "download-model":
+            if not args.confirm_download:
+                raise ValueError("model download requires explicit --confirm-download; no model was downloaded")
+            encoder = FastEmbedEncoder(DEFAULT_MODEL, args.cache_dir, allow_download=True)
+            encoder.close()
+            print(f"Downloaded and loaded {DEFAULT_MODEL} on CPU ({encoder.dimension} dimensions)")
         elif args.command == "challenges":
             challenge_files = sorted(resource_path("challenges").rglob("*.json"))
             challenges = [json.loads(path.read_text(encoding="utf-8")) for path in challenge_files]

@@ -2,7 +2,7 @@
 
 This is a public-facing learning roadmap, not a delivery promise. The project is experimental and community-driven; priorities can change with evidence and contributions.
 
-## Available in v0.2.0-alpha
+## Available in v0.3.0-alpha
 
 - Eight Portuguese modules with English outcome-aligned paths.
 - Shared beginner, product-professional and experienced-engineer activity tracks.
@@ -10,6 +10,7 @@ This is a public-facing learning roadmap, not a delivery promise. The project is
 - Small synthetic fixtures and scaffolding for GraphRAG, harness, loops, evaluation, memory, fine-tuning data audit and AI system design.
 - Local per-module progress and explicit local strategy extensions.
 - Reproducible evaluation and tutor-comparison protocols.
+- Optional CPU semantic retrieval with locally downloaded multilingual embeddings, plus hybrid RRF comparisons and documented synthetic-fixture results.
 
 ## Candidate improvements
 
@@ -17,7 +18,7 @@ This is a public-facing learning roadmap, not a delivery promise. The project is
 - Student feedback and learning outcome evidence, collected only with consent and privacy safeguards.
 - More learner-built exercise checkers for modules 2–8.
 - Additional independently reviewed coding-agent compatibility runs.
-- Optional semantic/hybrid retrieval extension after defining its dependencies and controls.
+- Further study of retrieval quality, abstention and query classes beyond the current small public fixtures.
 
 ## Explicit boundaries
 

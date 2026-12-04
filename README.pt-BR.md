@@ -2,18 +2,18 @@
 
 **Traga seu próprio agente. Aprenda construindo. Compartilhe o que descobrir.**
 
-> **v0.2.0-alpha — experimental.** Um laboratório aberto e prático para aprender Agentic Engineering com seu próprio agente de programação. Clone o repositório, abra-o em um agente capaz de ler arquivos e executar comandos locais e use o currículo e o protocolo do tutor. O projeto é agent-native e orientado à comunidade; não oferece tutor hospedado ou serviço de modelos.
+> **v0.3.0-alpha — experimental.** Um laboratório aberto e prático para aprender Agentic Engineering com seu próprio agente de programação. Clone o repositório, abra-o em um agente capaz de ler arquivos e executar comandos locais e use o currículo e o protocolo do tutor. O projeto é agent-native e orientado à comunidade; não oferece tutor hospedado ou serviço de modelos.
 
 [English](README.md) · [Roteiro educacional](ROADMAP.md) · [Como contribuir](CONTRIBUTING.md)
 
 ## O que está disponível
 
 - **Conteúdo educacional:** oito módulos estruturados em português e trajetórias concisas em inglês; veja [`curriculum.json`](curriculum.json) para pré-requisitos, objetivos, trilhas e disponibilidade.
-- **Experimento executável:** o módulo de recuperação compara um controle determinístico pela ordem original com busca lexical real usando SQLite FTS5. Há fixtures históricas v1 e conjuntos sintéticos v2 de prática e transferência.
+- **Experimento executável:** o módulo de recuperação compara ordem original, SQLite FTS5/BM25, busca semântica multilíngue local opcional e busca híbrida com RRF em fixtures versionadas.
 - **Demais laboratórios:** módulos 2–8 possuem fixtures sintéticas pequenas, contratos e exercícios construídos pelo estudante; não são simuladores completos nem soluções prontas.
 - **Trilhas compartilhadas:** iniciante, profissional de produto e engenheiro experiente trabalham os mesmos conceitos com profundidade ajustável.
 
-A referência de recuperação **não é um pipeline RAG completo**: não implementa chunking, embeddings, busca híbrida, geração de respostas ou verificação de citações. Busca semântica é uma evolução separada.
+A referência de recuperação **não é um pipeline RAG completo**: não implementa chunking do corpus, geração de respostas ou verificação de citações. Busca semântica e híbrida são experimentos opcionais e não comprovam a qualidade das respostas geradas.
 
 ## Início rápido
 
@@ -69,6 +69,22 @@ agentic-lab run --fixture historical-v1 --strategy lexical --top-k 1 --format hu
 agentic-lab compare --fixture practice-v2 --top-k 3 --output .lab/practice.json
 agentic-lab compare --fixture transfer-v2 --strategies original-order lexical --top-k 1
 ```
+
+### Busca semântica e híbrida opcional
+
+A instalação básica continua sem modelos. Para executar experimentos locais em CPU, instale o adaptador opcional FastEmbed e autorize explicitamente o download do modelo multilingual público. O `paraphrase-multilingual-MiniLM-L12-v2` produz vetores de 384 dimensões e está listado sob Apache-2.0; o catálogo FastEmbed informa aproximadamente 0,22 GB para o artefato ONNX quantizado. O cache do modelo é separado do índice vetorial. Comandos normais de `run` e `compare` não baixam modelos.
+
+```sh
+python -m pip install -e '.[semantic]'
+agentic-lab download-model --confirm-download
+agentic-lab compare --fixture practice-v2 \
+  --strategies original-order lexical semantic hybrid \
+  --strategy-config 'semantic={"candidate_count":10}' \
+  --strategy-config 'hybrid={"lexical_candidates":10,"semantic_candidates":10,"rrf_k":60}' \
+  --top-k 3 --format human
+```
+
+Repita com `--top-k 1` ou `--top-k 5`; use `--output .lab/practice-k3.json` para salvar resultados por consulta. A primeira recuperação constrói o cache dos vetores de documentos; as seguintes reutilizam o índice. A proveniência registra modelo, pacote e revisão resolvida, dimensão, hash do corpus, tempo de indexação, tamanho do índice, tempo de carregamento e latência de retrieval, além do uso de cache. Para separar execução fria e quente, faça uma execução sem o cache local relevante em `.lab/retrieval-embeddings/` e depois repita. O uso lexical não exige o extra nem download. Consulte [notas de busca semântica](docs/SEMANTIC_RETRIEVAL.md) para trade-offs, RRF, configuração e limites, e os [resultados observados](docs/SEMANTIC_RETRIEVAL_RESULTS.md).
 
 ## Idiomas do currículo
 

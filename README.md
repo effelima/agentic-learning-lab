@@ -2,19 +2,19 @@
 
 **Bring your own agent. Learn by building. Contribute what you discover.**
 
-> **v0.2.0-alpha — experimental.** This open-source, hands-on laboratory helps you learn Agentic Engineering with your own coding agent. It is an agent-native educational project: clone the repository, open it with an agent that can read files and run local commands, and use the tutor protocol and curriculum. The project is community-driven; no hosted tutor or model service is included.
+> **v0.3.0-alpha — experimental.** This open-source, hands-on laboratory helps you learn Agentic Engineering with your own coding agent. It is an agent-native educational project: clone the repository, open it with an agent that can read files and run local commands, and use the tutor protocol and curriculum. The project is community-driven; no hosted tutor or model service is included.
 
 [Português](README.pt-BR.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
 
 ## What you can do today
 
 - **Educational content:** eight structured modules in Portuguese, with concise English learning paths. See [`curriculum.json`](curriculum.json) for prerequisites, outcomes, difficulty tracks and availability.
-- **Runnable experiment:** the retrieval module compares a deterministic original-order control with real SQLite FTS5 lexical search. Historical v1 and synthetic practice/transfer v2 fixtures are versioned.
+- **Runnable experiment:** the retrieval module compares original-order, SQLite FTS5/BM25, optional local multilingual semantic search and hybrid RRF on versioned fixtures.
 - **Other labs:** modules 2–8 include small synthetic fixtures, contracts and learner-built exercises. They are not complete simulators or pre-solved implementations.
 - **Learner-built exercises:** strategy variants, graph traversals, fake harnesses, bounded state machines, memory comparisons and architecture decisions are designed to be built and inspected by learners.
 - **Optional work:** model inference, embeddings, fine-tuning and hardware-dependent experiments are optional and not needed for validation.
 
-This retrieval reference lab is **not a complete RAG pipeline**: it does not implement chunking, embeddings, hybrid search, answer generation or citation verification. Semantic retrieval remains a separate future experiment.
+This retrieval reference lab is **not a complete RAG pipeline**: it does not implement corpus chunking, answer generation or citation verification. Semantic and hybrid retrieval are optional experiments; they do not establish the quality of generated answers.
 
 ## Quickstart
 
@@ -83,6 +83,22 @@ agentic-lab run --fixture historical-v1 --strategy lexical --top-k 1 --format hu
 agentic-lab compare --fixture practice-v2 --top-k 3 --output .lab/practice.json
 agentic-lab compare --fixture transfer-v2 --strategies original-order lexical --top-k 1
 ```
+
+### Optional semantic and hybrid retrieval
+
+The base install remains model-free. For a local CPU experiment, install the optional FastEmbed adapter and explicitly authorize its public multilingual model download. The selected `paraphrase-multilingual-MiniLM-L12-v2` produces 384-dimensional vectors and is listed under Apache-2.0; FastEmbed lists its quantized ONNX artifact at about 0.22 GB. The model cache is separate from the local vector index. No model is downloaded by ordinary `run` or `compare` commands.
+
+```sh
+python -m pip install -e '.[semantic]'
+agentic-lab download-model --confirm-download
+agentic-lab compare --fixture practice-v2 \
+  --strategies original-order lexical semantic hybrid \
+  --strategy-config 'semantic={"candidate_count":10}' \
+  --strategy-config 'hybrid={"lexical_candidates":10,"semantic_candidates":10,"rrf_k":60}' \
+  --top-k 3 --format human
+```
+
+Repeat with `--top-k 1` or `--top-k 5`; add `--output .lab/practice-k3.json` for per-query JSON. First retrieval builds the document vector cache; a repeated run reuses it. Result provenance reports model package/version and resolved snapshot revision, dimension, corpus hash, index time/size, model load time, query retrieval latency and whether the index cache was reused. Keep one cold run (remove only the relevant local `.lab/retrieval-embeddings/` cache before starting) and a subsequent warm run. Lexical-only usage requires no semantic extra or model download. See [semantic retrieval notes](docs/SEMANTIC_RETRIEVAL.md) for model trade-offs, RRF, configuration and limitations, and the [observed real-model experiment](docs/SEMANTIC_RETRIEVAL_RESULTS.md) for measured comparisons.
 
 Results include input hashes, strategy/version/config metadata, per-query metrics, answerability counts, tie diagnostics and a trace. Historical retrieval-v1 metric semantics remain available for the original fixture; v2 reports answerable-query metrics separately and uses `null` for undefined values. Public labels are visible, so these fixtures are educational controls, not blind benchmarks. Local latency varies and is not a performance claim.
 
