@@ -20,3 +20,5 @@ Onde há dados não confiáveis e efeitos irreversíveis?
 Qual consequência de ADR deve ser monitorada após lançamento?
 
 Proponha o desafio de transferência em EXERCISES.md após discutir o caso principal. Verifique no código, fixture ou fonte primária qualquer afirmação que mude a interpretação do experimento.
+
+Use as notas para o tutor para orientar previsão, prática e reflexão. [Trilha de reward hacking](../../docs/REWARD_HACKING_LEARNING.pt-BR.md#notas-para-o-tutor)

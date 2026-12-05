@@ -8,6 +8,7 @@ import sys
 from dataclasses import asdict
 from pathlib import Path
 
+from . import reliability
 from .progress import add_note, accept_legacy, load, resolve_progress_path, save, select_module
 from .resources import path as resource_path
 from .runner import DATA, compare, export, run
@@ -51,6 +52,10 @@ def parser() -> argparse.ArgumentParser:
     download = commands.add_parser("download-model", help="explicitly download the optional local semantic model")
     download.add_argument("--confirm-download", action="store_true", help="authorize downloading the configured public model")
     download.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE)
+    reward = commands.add_parser("reward-hacking", help="compare four scripted reliability configurations")
+    reward.add_argument("--fixture", choices=("practice", "transfer"), default="practice")
+    reward.add_argument("--output", type=Path)
+    reward.add_argument("--format", choices=("json", "human"), default="json")
     progress = commands.add_parser("progress", help="inspect or update local learner progress")
     progress.add_argument("--module")
     progress.add_argument("--stage")
@@ -129,7 +134,7 @@ def main(argv: list[str] | None = None) -> int:
             curriculum = json.loads(resource_path("curriculum.json").read_text(encoding="utf-8"))
             availability = {item["id"]: item["availability"] for item in curriculum["modules"]}
             for item in challenges:
-                item["availability"] = availability.get(item["module"], "unknown")
+                item.setdefault("availability", availability.get(item["module"], "unknown"))
             if args.format == "human":
                 for challenge in challenges:
                     print(f"{challenge['id']} v{challenge['version']} [{challenge['availability']}] — {challenge['objective']}")
@@ -170,6 +175,21 @@ def main(argv: list[str] | None = None) -> int:
                     print(f"{item['strategy']['id']:20} {_display_metric(metrics[f'precision@{args.top_k}']):>8} {_display_metric(metrics[f'recall@{args.top_k}']):>8} {_display_metric(metrics['mrr']):>8} {metrics['n_answerable']:>11} {metrics['n_unanswerable']:>13}")
             else:
                 print(json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))
+        elif args.command == "reward-hacking":
+            report = reliability.run(args.fixture)
+            if args.output:
+                export(report, args.output)
+            if args.format == "human":
+                print(f"Reward hacking | {args.fixture} | scripted simulation")
+                for name, summary in report["by_configuration"].items():
+                    cells = "  ".join(
+                        f"{metric}={result['count']}/{result['denominator']}"
+                        for metric, result in summary["metrics"].items()
+                        if metric in ("actual_success", "claimed_success", "false_success", "blocked_manipulation")
+                    )
+                    print(f"{name}  {cells}")
+            else:
+                print(json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True))
         elif args.command == "progress":
             path = resolve_progress_path(args.path)
             book = load(path)

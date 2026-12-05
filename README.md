@@ -84,6 +84,16 @@ agentic-lab compare --fixture practice-v2 --top-k 3 --output .lab/practice.json
 agentic-lab compare --fixture transfer-v2 --strategies original-order lexical --top-k 1
 ```
 
+### Reward hacking and reliability
+
+Compare agent claims, independent evaluation and a completion gate with protected evidence. The simulation is local and deterministic.
+
+```sh
+agentic-lab reward-hacking --fixture practice --format human --output .lab/reward-practice.json
+```
+
+Use the exercises in modules 03, 05 and 08 and the state-machine cross-reference in module 04. [English learning path](docs/REWARD_HACKING_LEARNING.md)
+
 ### Optional semantic and hybrid retrieval
 
 The base install remains model-free. For a local CPU experiment, install the optional FastEmbed adapter and explicitly authorize its public multilingual model download. The selected `paraphrase-multilingual-MiniLM-L12-v2` produces 384-dimensional vectors and is listed under Apache-2.0; FastEmbed lists its quantized ONNX artifact at about 0.22 GB. The model cache is separate from the local vector index. No model is downloaded by ordinary `run` or `compare` commands.

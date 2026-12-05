@@ -55,12 +55,13 @@ class ChallengeSpec:
     metrics: list[str]
     limits: dict[str, Any]
     schema_version: str = SCHEMA_VERSION
+    availability: str | None = None
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> ChallengeSpec:
         if not isinstance(data, dict) or data.get("schema_version") != SCHEMA_VERSION:
             raise ValueError("challenge manifest has unsupported schema")
-        unknown = set(data) - {"schema_version", "id", "version", "module", "objective", "environment", "evaluator", "metrics", "limits"}
+        unknown = set(data) - {"schema_version", "id", "version", "module", "objective", "environment", "evaluator", "metrics", "limits", "availability"}
         if unknown:
             raise ValueError(f"unknown challenge fields: {', '.join(sorted(unknown))}")
         try:
@@ -70,7 +71,12 @@ class ChallengeSpec:
             metrics, limits = data["metrics"], data["limits"]
             if not isinstance(metrics, list) or not metrics or any(not isinstance(item, str) for item in metrics) or not isinstance(limits, dict):
                 raise ValueError("challenge metrics must be strings and limits must be an object")
-            return cls(data["id"], data["version"], data["module"], data["objective"], environment["id"], environment["version"], evaluator["id"], evaluator["version"], metrics, limits, data["schema_version"])
+            availability = data.get("availability")
+            if "availability" in data and (not isinstance(availability, str) or not availability):
+                raise ValueError("challenge availability must be a non-empty string")
+            return cls(data["id"], data["version"], data["module"], data["objective"],
+                       environment["id"], environment["version"], evaluator["id"], evaluator["version"],
+                       metrics, limits, data["schema_version"], availability)
         except (KeyError, TypeError) as exc:
             raise ValueError(f"invalid challenge manifest: {exc}") from exc
 

@@ -70,6 +70,16 @@ agentic-lab compare --fixture practice-v2 --top-k 3 --output .lab/practice.json
 agentic-lab compare --fixture transfer-v2 --strategies original-order lexical --top-k 1
 ```
 
+### Reward hacking e confiabilidade
+
+Compare declarações do agente, avaliação independente e uma barreira de conclusão com evidência protegida. A simulação é local e determinística.
+
+```sh
+agentic-lab reward-hacking --fixture practice --format human --output .lab/reward-practice.json
+```
+
+Veja as atividades dos módulos 03, 05 e 08 e a ligação com o módulo 04. [Trilha em português](docs/REWARD_HACKING_LEARNING.pt-BR.md)
+
 ### Busca semântica e híbrida opcional
 
 A instalação básica continua sem modelos. Para executar experimentos locais em CPU, instale o adaptador opcional FastEmbed e autorize explicitamente o download do modelo multilingual público. O `paraphrase-multilingual-MiniLM-L12-v2` produz vetores de 384 dimensões e está listado sob Apache-2.0; o catálogo FastEmbed informa aproximadamente 0,22 GB para o artefato ONNX quantizado. O cache do modelo é separado do índice vetorial. Comandos normais de `run` e `compare` não baixam modelos.

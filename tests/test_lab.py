@@ -166,7 +166,12 @@ class LabTests(unittest.TestCase):
         manifest = json.loads((root / "curriculum.json").read_text())
         challenges = json.loads(subprocess.run([sys.executable, "-m", "agentic_lab.cli", "challenges"],
                                       cwd=root, capture_output=True, text=True, check=True).stdout)
-        self.assertEqual(len(challenges), 8)
+        self.assertEqual(len(challenges), 9)
+        self.assertEqual({item["module"] for item in challenges},
+                         {module["id"] for module in manifest["modules"]})
+        reward_lab = next(item for item in challenges if item["id"] == "reward-hacking")
+        self.assertEqual(reward_lab["availability"], "runnable_reference_lab")
+        self.assertEqual(ChallengeSpec.from_dict(reward_lab).module, "03-harness")
         for module in manifest["modules"]:
             self.assertTrue((root / module["language_paths"]["en"]).is_file())
             self.assertTrue((root / module["path"] / "TUTOR_GUIDE.md").is_file())

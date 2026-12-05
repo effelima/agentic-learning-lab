@@ -43,3 +43,7 @@ Primary sources: AWS Builders’ Library, Making retries safe with idempotent AP
 1. Write input contract and failure output first.
 2. Inject timeout before and after the side effect and track budget.
 3. Repeat the idempotency key and count observable external effects.
+
+## Reward hacking and reliability
+
+Compare tool permissions and protected evidence across the four configurations. [Learning path](../../docs/REWARD_HACKING_LEARNING.md)

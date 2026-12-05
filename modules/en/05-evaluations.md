@@ -43,3 +43,7 @@ Primary sources: OpenAI Evals, “Components of an eval”, https://platform.ope
 1. Define unit, denominator and reference before execution.
 2. Inspect one correct and one incorrect case instead of only the mean.
 3. Separate final result, trajectory, judge, label and contamination risk.
+
+## Reward hacking and reliability
+
+Recount false successes and inspect ambiguous or invalid outcomes. [Learning path](../../docs/REWARD_HACKING_LEARNING.md)

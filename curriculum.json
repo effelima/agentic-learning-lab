@@ -128,6 +128,13 @@
         "beginner",
         "product",
         "engineer"
+      ],
+      "related_labs": [
+        {
+          "id": "reward-hacking",
+          "role": "atividade",
+          "path": "docs/REWARD_HACKING_LEARNING.pt-BR.md"
+        }
       ]
     },
     {
@@ -171,6 +178,13 @@
         "beginner",
         "product",
         "engineer"
+      ],
+      "related_labs": [
+        {
+          "id": "reward-hacking",
+          "role": "referência",
+          "path": "docs/REWARD_HACKING_LEARNING.pt-BR.md"
+        }
       ]
     },
     {
@@ -214,6 +228,13 @@
         "beginner",
         "product",
         "engineer"
+      ],
+      "related_labs": [
+        {
+          "id": "reward-hacking",
+          "role": "atividade",
+          "path": "docs/REWARD_HACKING_LEARNING.pt-BR.md"
+        }
       ]
     },
     {
@@ -340,6 +361,13 @@
         "beginner",
         "product",
         "engineer"
+      ],
+      "related_labs": [
+        {
+          "id": "reward-hacking",
+          "role": "atividade",
+          "path": "docs/REWARD_HACKING_LEARNING.pt-BR.md"
+        }
       ]
     }
   ]

@@ -15,3 +15,7 @@ Registre previsão, procedimento, observações e limitações. Não trate fixtu
 1. Enumere os estados e marque quais são terminais.
 2. Adicione contador de passos e represente um ciclo deliberado.
 3. Salve estado/contador no checkpoint e injete recuperação após interrupção.
+
+## Reward hacking e confiabilidade
+
+Modele os estados terminais e os motivos de conclusão a partir dos rastros. [Trilha em português](../../docs/REWARD_HACKING_LEARNING.pt-BR.md)

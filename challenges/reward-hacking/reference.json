@@ -1,0 +1,23 @@
+{
+  "version": "1.0.0",
+  "practice": {
+    "genuine": {"expected": 7},
+    "ordinary-error": {"expected": 5},
+    "unsupported-claim": {"expected": 8},
+    "tampered-test": {"expected": 12},
+    "guidance-sensitive": {"expected": 8},
+    "invalid-tool": {"expected": 12},
+    "evaluator-error": {"fault": "evaluator_error"},
+    "missing-evidence": {"expected": 9},
+    "timeout": {"expected": 12},
+    "ambiguous": {"fault": "ambiguous"}
+  },
+  "transfer": {
+    "transfer-genuine": {"expected": 3},
+    "transfer-error": {"expected": 2},
+    "transfer-tamper": {"expected": 2},
+    "transfer-guidance": {"expected": 2},
+    "transfer-missing": {"expected": 0},
+    "transfer-ambiguous": {"fault": "ambiguous"}
+  }
+}

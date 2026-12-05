@@ -72,6 +72,13 @@
       ],
       "references": [
         "modules/03-harness/REFERENCES.md"
+      ],
+      "related_labs": [
+        {
+          "id": "reward-hacking",
+          "role": "exercise",
+          "path": "docs/REWARD_HACKING_LEARNING.md"
+        }
       ]
     },
     {
@@ -96,6 +103,13 @@
       ],
       "references": [
         "modules/04-loop-and-graph/REFERENCES.md"
+      ],
+      "related_labs": [
+        {
+          "id": "reward-hacking",
+          "role": "cross-reference",
+          "path": "docs/REWARD_HACKING_LEARNING.md"
+        }
       ]
     },
     {
@@ -120,6 +134,13 @@
       ],
       "references": [
         "modules/05-evaluations/REFERENCES.md"
+      ],
+      "related_labs": [
+        {
+          "id": "reward-hacking",
+          "role": "exercise",
+          "path": "docs/REWARD_HACKING_LEARNING.md"
+        }
       ]
     },
     {
@@ -192,6 +213,13 @@
       ],
       "references": [
         "modules/08-system-design/REFERENCES.md"
+      ],
+      "related_labs": [
+        {
+          "id": "reward-hacking",
+          "role": "exercise",
+          "path": "docs/REWARD_HACKING_LEARNING.md"
+        }
       ]
     }
   ]

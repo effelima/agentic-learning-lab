@@ -1,2 +1,3 @@
 datasets/*.jsonl -text
 datasets/v2/*.jsonl -text
+challenges/reward-hacking/*.json text eol=lf

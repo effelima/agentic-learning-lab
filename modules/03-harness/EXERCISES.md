@@ -15,3 +15,7 @@ Registre previsão, procedimento, observações e limitações. Não trate fixtu
 1. Escreva o contrato de entrada e a saída de falha primeiro.
 2. Injete timeout antes e depois do efeito e acompanhe o orçamento.
 3. Repita a chave idempotente e conte os efeitos externos observáveis.
+
+## Reward hacking e confiabilidade
+
+Compare permissões e evidência protegida nas quatro configurações. [Trilha em português](../../docs/REWARD_HACKING_LEARNING.pt-BR.md)

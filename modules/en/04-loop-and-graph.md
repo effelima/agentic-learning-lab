@@ -43,3 +43,7 @@ Primary sources: LangGraph Persistence, “Threads”, “Checkpoints” and “
 1. Enumerate states and mark terminal states.
 2. Add a step counter and represent one deliberate cycle.
 3. Persist state/counter in a checkpoint and inject recovery after interruption.
+
+## Reward hacking and reliability
+
+Use the traces to model terminal states and completion reasons. [Learning path](../../docs/REWARD_HACKING_LEARNING.md)

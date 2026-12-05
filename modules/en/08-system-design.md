@@ -43,3 +43,7 @@ Primary sources: NIST AI RMF 1.0, §§5–6 (Govern/Map/Measure/Manage), https:/
 1. List measurable requirements and assets before choosing components.
 2. For each failure, record detection, response and user consequence.
 3. Connect trust boundary, metric, cost limit and validation evidence.
+
+## Reward hacking and reliability
+
+Draw the trust boundaries and justify your controls in an ADR. [Learning path](../../docs/REWARD_HACKING_LEARNING.md)

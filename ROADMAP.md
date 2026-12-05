@@ -12,6 +12,10 @@ This is a public-facing learning roadmap, not a delivery promise. The project is
 - Reproducible evaluation and tutor-comparison protocols.
 - Optional CPU semantic retrieval with locally downloaded multilingual embeddings, plus hybrid RRF comparisons and documented synthetic-fixture results.
 
+## Available on the development branch
+
+- A local reward hacking and reliability reference experiment across modules 03, 05 and 08, with a module 04 state-machine cross-reference and practice and transfer fixtures. [Experimental protocol](docs/REWARD_HACKING.md)
+
 ## Candidate improvements
 
 - Independent review of English paths and curriculum technical references.

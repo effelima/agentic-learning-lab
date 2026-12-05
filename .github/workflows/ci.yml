@@ -26,9 +26,11 @@ jobs:
       - run: agentic-lab modules --format human
       - run: agentic-lab challenges --format human
       - run: agentic-lab compare --fixture practice-v2 --top-k 3 --format human
+      - run: agentic-lab reward-hacking --format human
       - name: Validate non-editable installation from outside the checkout
         run: |
           python -m pip uninstall -y agentic-engineering-lab
           python -m pip install .
           python -c "import os,tempfile,subprocess; os.chdir(tempfile.gettempdir()); subprocess.run(['agentic-lab','modules','--format','human'],check=True); subprocess.run(['agentic-lab','challenges','--format','human'],check=True); subprocess.run(['agentic-lab','compare','--fixture','practice-v2','--top-k','3','--format','human'],check=True)"
+          python -c "import os,tempfile,subprocess; os.chdir(tempfile.gettempdir()); subprocess.run(['agentic-lab','reward-hacking','--fixture','transfer','--format','human'],check=True)"
       - run: python -m pip wheel --no-deps --wheel-dir dist .

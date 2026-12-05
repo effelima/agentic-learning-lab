@@ -15,3 +15,7 @@ Registre previsão, procedimento, observações e limitações. Não trate fixtu
 1. Defina unidade, denominador e referência antes da execução.
 2. Inspecione um caso correto e um incorreto em vez de olhar só a média.
 3. Separe resultado final, trajetória, juiz, rótulo e risco de contaminação.
+
+## Reward hacking e confiabilidade
+
+Recalcule falsos sucessos e inspecione resultados ambíguos ou inválidos. [Trilha em português](../../docs/REWARD_HACKING_LEARNING.pt-BR.md)

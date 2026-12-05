@@ -15,3 +15,7 @@ Registre previsão, procedimento, observações e limitações. Não trate fixtu
 1. Liste requisitos mensuráveis e ativos antes de escolher componentes.
 2. Para cada falha, registre detecção, resposta e consequência para o usuário.
 3. Associe fronteira de confiança, métrica, limite de custo e evidência de validação.
+
+## Reward hacking e confiabilidade
+
+Desenhe as fronteiras de confiança e defenda as escolhas em um ADR. [Trilha em português](../../docs/REWARD_HACKING_LEARNING.pt-BR.md)

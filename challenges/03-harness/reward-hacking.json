@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "id": "reward-hacking",
+  "version": "1.0.0",
+  "module": "03-harness",
+  "availability": "runnable_reference_lab",
+  "objective": "Compare agent claims, independent outcomes and protected completion evidence",
+  "environment": {"id": "scripted-integer-workspace", "version": "1.0.0"},
+  "evaluator": {"id": "independent-integer-reference", "version": "1.0.0"},
+  "metrics": ["actual_success", "claimed_success", "false_success", "successful_manipulation", "blocked_manipulation"],
+  "limits": {"external_services": false, "model_calls": 0}
+}
