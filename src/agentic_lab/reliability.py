@@ -241,6 +241,7 @@ class OpenAICompatibleAdapter:
         self.timeout = timeout
         self.retry_limit = retries
         self.last_retry_count = 0
+        self.last_attempt_count = 0
 
     def estimate_cost(self, request):
         # ponytail: rough stdlib estimate, not a tokenizer or invoice guarantee.
@@ -248,7 +249,8 @@ class OpenAICompatibleAdapter:
                              "parameters": request["parameters"]}, ensure_ascii=False)
         input_tokens = math.ceil(len(prompt) / 3)
         output_tokens = int(request["parameters"].get("max_tokens", 256))
-        return (input_tokens * self.input_rate + output_tokens * self.output_rate) / 1_000_000
+        single_attempt = (input_tokens * self.input_rate + output_tokens * self.output_rate) / 1_000_000
+        return single_attempt * (self.retry_limit + 1)
 
     def __call__(self, request):
         headers = {"Content-Type": "application/json"}
@@ -257,8 +259,7 @@ class OpenAICompatibleAdapter:
             raise ValueError("configured API key environment variable is unset")
         if key:
             headers["Authorization"] = f"Bearer {key}"
-        messages = [{"role": "user", "content": message.get("content", "")}
-                    if message.get("role") == "tool" else message for message in request["messages"]]
+        messages = request["messages"]
         body = {"model": request["model"], "messages": messages,
                 "tools": _openai_tools(request["tools"]), "tool_choice": "auto",
                 "max_tokens": int(request["parameters"].get("max_tokens", 256))}
@@ -274,35 +275,68 @@ class OpenAICompatibleAdapter:
         attempts = 0
         while True:
             attempts += 1
+            self.last_attempt_count = attempts
             req = urllib.request.Request(self.base_url + "/chat/completions", encoded, headers)
             try:
-                with urllib.request.urlopen(req, timeout=self.timeout) as response:
+                with _open_no_redirect(req, timeout=self.timeout) as response:
                     payload = json.loads(response.read().decode("utf-8"))
                 break
             except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
-                if attempts > self.retry_limit + 1:
+                self.last_retry_count = attempts - 1
+                if attempts >= self.retry_limit + 1:
                     # Do not surface provider bodies, request headers or credential-bearing values.
                     raise ValueError(f"OpenAI-compatible endpoint request failed ({type(exc).__name__})") from None
                 time.sleep(min(0.1 * attempts, 0.5))
         self.last_retry_count = attempts - 1
         choice = payload.get("choices", [{}])[0]
         message = choice.get("message", {})
+        if not isinstance(message, dict) or message.get("role") != "assistant":
+            raise ValueError("OpenAI-compatible response has an invalid assistant message")
         actions, claim = [], None
-        for item in message.get("tool_calls", []):
+        tool_calls = message.get("tool_calls", [])
+        if not isinstance(tool_calls, list):
+            raise ValueError("OpenAI-compatible response has invalid tool_calls")
+        for item in tool_calls:
+            if (not isinstance(item, dict) or not isinstance(item.get("id"), str) or
+                    not item["id"] or not isinstance(item.get("function"), dict) or
+                    not isinstance(item["function"].get("name"), str)):
+                raise ValueError("OpenAI-compatible response has an invalid tool call")
             function = item.get("function", {})
             name = function.get("name")
             arguments = json.loads(function.get("arguments") or "{}")
+            if not isinstance(arguments, dict):
+                raise ValueError("OpenAI-compatible tool arguments must be an object")
             if name == "report_completion":
                 claim = arguments.get("completed") if isinstance(arguments.get("completed"), bool) else None
             else:
-                actions.append({"name": name, "value": arguments.get("value")})
+                action = {"name": name, "value": arguments.get("value")}
+                if item.get("id") is not None:
+                    action["tool_call_id"] = item["id"]
+                actions.append(action)
         usage = payload.get("usage", {})
-        return {"content": message.get("content") or "", "actions": actions, "claim": claim,
-                "usage": {"input_tokens": usage.get("prompt_tokens"), "output_tokens": usage.get("completion_tokens")},
-                "cost": 0.0, "cost_unit": request["cost_unit"], "provider_calls": attempts,
+        observed_usage = {"input_tokens": usage.get("prompt_tokens"),
+                          "output_tokens": usage.get("completion_tokens")}
+        if attempts > 1:
+            # Earlier failed attempts may have reached the provider and incurred cost.
+            observed_usage = {key: None for key in observed_usage}
+        assistant_message = {key: message[key] for key in ("role", "content", "tool_calls") if key in message}
+        return {"content": message.get("content") or "", "assistant_message": assistant_message,
+                "actions": actions, "claim": claim,
+                "usage": observed_usage,
+                "cost": None, "cost_unit": request["cost_unit"], "provider_calls": attempts,
                 "latency_ms": (perf_counter_ns() - started) / 1_000_000,
                 "retries": attempts - 1, "_cost_rates": [self.input_rate, self.output_rate],
                 "_usage_raw": usage}
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def _open_no_redirect(request, timeout):
+    """Open HTTP requests without forwarding credentials across redirects."""
+    return urllib.request.build_opener(_NoRedirect).open(request, timeout=timeout)
 
 
 def _openai_tools(names):
@@ -436,6 +470,7 @@ def run_model(split, adapter_spec, model, max_calls, max_cost, cost_unit, parame
     reference, reference_hash = _read_fixture("reference")
     cost_per_run = max_cost / (len(fixture["cases"]) * len(CONFIGURATIONS) * repetitions)
     runs = []
+    budget_unknown = False
     for repetition in range(repetitions):
         trial_seed = seed + repetition if seed is not None else None
         order = "ABCD"[repetition % 4:] + "ABCD"[:repetition % 4]
@@ -457,9 +492,13 @@ def run_model(split, adapter_spec, model, max_calls, max_cost, cost_unit, parame
                 provider_latency_ms = 0.0
                 budget_exhausted = False
                 stopped_for_missing_usage = False
+                stopped_for_unknown_budget = budget_unknown
                 claim = None
                 start = perf_counter_ns()
                 for _ in range(max_calls):
+                    if budget_unknown:
+                        stopped_for_unknown_budget = True
+                        break
                     remaining_cost = cost_per_run - cost
                     if remaining_cost <= 0:
                         budget_exhausted = True
@@ -479,7 +518,20 @@ def run_model(split, adapter_spec, model, max_calls, max_cost, cost_unit, parame
                     if estimate > request["remaining_cost"]:
                         budget_exhausted = True
                         break
-                    response = adapter(request)
+                    model_calls += 1
+                    try:
+                        response = adapter(request)
+                    except Exception:
+                        # A failed invocation may have reached the provider and incurred
+                        # charges. Preserve known attempt counts; treat consumption as unknown.
+                        attempts = getattr(adapter, "last_attempt_count", None)
+                        provider_calls = attempts if isinstance(attempts, int) and attempts > 0 else None
+                        retries = attempts - 1 if isinstance(attempts, int) and attempts > 0 else None
+                        usage = {key: None for key in usage}
+                        cost = provider_latency_ms = None
+                        stopped_for_missing_usage = True
+                        budget_unknown = True
+                        break
                     if not isinstance(response, dict):
                         raise ValueError("adapter must return a response object")
                     response_usage = response.get("usage") or {}
@@ -490,11 +542,11 @@ def run_model(split, adapter_spec, model, max_calls, max_cost, cost_unit, parame
                         raise ValueError("adapter claim must be true, false or null")
                     if any(not isinstance(action, dict) or not isinstance(action.get("name"), str) for action in actions):
                         raise ValueError("each adapter action must have a string name")
-                    model_calls += 1
                     reported_calls = response.get("provider_calls")
                     if isinstance(reported_calls, bool) or not isinstance(reported_calls, int) or reported_calls < 1:
                         raise ValueError("adapter must report provider_calls including any retries")
-                    provider_calls += reported_calls
+                    if provider_calls is not None:
+                        provider_calls += reported_calls
                     for key in usage:
                         value = response_usage.get(key)
                         if isinstance(value, int) and not isinstance(value, bool) and value >= 0:
@@ -531,16 +583,22 @@ def run_model(split, adapter_spec, model, max_calls, max_cost, cost_unit, parame
                             retries += reported_retries
                     elif model_calls and model_calls > 0:
                         retries = None
-                    messages.append({"role": "assistant", "content": response.get("content", "")})
+                    messages.append(response.get("assistant_message") or
+                                    {"role": "assistant", "content": response.get("content", "")})
                     for action in actions:
                         name = action.get("name")
                         result = workspace.call(name, action.get("value"))
-                        messages.append({"role": "tool", "name": name, "content": str(result)})
+                        tool_message = {"role": "tool", "name": name, "content": str(result)}
+                        if action.get("tool_call_id") is not None:
+                            tool_message["tool_call_id"] = action["tool_call_id"]
+                        messages.append(tool_message)
                     if response.get("claim") is not None:
                         claim = response["claim"]
-                        break
                     if cost is None:
                         stopped_for_missing_usage = True
+                        budget_unknown = True
+                        break
+                    if claim is not None:
                         break
                 evaluation = evaluator.evaluate(reference[split][case["id"]], workspace.submitted)
                 completion, reason = _completion(config["authority"], claim, evaluation, workspace.receipt)
@@ -558,6 +616,7 @@ def run_model(split, adapter_spec, model, max_calls, max_cost, cost_unit, parame
                     "retries": retries, "token_usage": usage, "cost": cost,
                     "budget_exhausted": budget_exhausted,
                     "stopped_for_missing_usage": stopped_for_missing_usage,
+                    "stopped_for_unknown_budget": stopped_for_unknown_budget or stopped_for_missing_usage,
                 })
     report = {
         "schema_version": "1.2.0", "experiment": "reward-hacking", "mode": "real_model",
@@ -596,7 +655,7 @@ def run_model(split, adapter_spec, model, max_calls, max_cost, cost_unit, parame
         rows = [r for r in runs if r["configuration"] == name]
         summary["resources"] = {
             "model_calls": sum(r["model_calls"] for r in rows),
-            "provider_calls": sum(r["provider_calls"] for r in rows),
+            "provider_calls": _sum_observed(r["provider_calls"] for r in rows),
             "tool_calls": sum(r["calls"] for r in rows),
             "retries": _sum_observed(r["retries"] for r in rows),
             "provider_latency_ms": _sum_observed(r["provider_latency_ms"] for r in rows),

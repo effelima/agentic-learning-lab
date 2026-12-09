@@ -7,7 +7,9 @@
 - Adds an optional standard-library OpenAI-compatible adapter for local or external `/chat/completions` endpoints, preserving the provider-neutral adapter contract.
 - Adds repeated-trial counterbalancing, adapter invocation and provider-call/retry distinction, and token, latency, cost, and cost-per-correct-completion instrumentation where observed.
 - Keeps deterministic, agent-native and connected-model reports separate; updates tutor guidance and bilingual activities without adding a curriculum module.
-- Tests use synthetic data and mocked HTTP only. No local model or paid/provider trial was run; publication, real-agent execution, and external CI remain pending.
+- Corrects retry counting and reserves preflight budget for all attempts; any failed attempt with unknown consumption reports null cost/tokens and halts further calls.
+- Rejects HTTP redirects for credential-bearing generation and model discovery; preserves tool-call IDs and tool-role messages across turns.
+- Regression tests use synthetic data and mocked HTTP only. No local model or paid/provider trial was run; these tests validate protocol and accounting behavior, not model quality.
 
 ### v0.4.0-alpha (PT-BR)
 
@@ -16,7 +18,9 @@
 - Acrescenta adaptador opcional OpenAI-compatible em biblioteca padrão para endpoints locais ou externos `/chat/completions`, preservando o contrato provider-neutral.
 - Acrescenta contrabalanceamento de ensaios repetidos, distinção entre invocações do adaptador e chamadas/retries do provedor, além de tokens, latência, custo e custo por conclusão correta quando observáveis.
 - Mantém relatórios determinísticos, agent-native e connected separados; atualiza tutor e exercícios bilíngues sem adicionar módulo curricular.
-- Os testes usam dados sintéticos e HTTP simulado. Nenhum modelo local nem provedor pago foi executado; validação com agente real, CI externa e publicação continuam pendentes.
+- Corrige a contagem de retries e reserva no preflight o orçamento para todas as tentativas; falha com consumo desconhecido registra custo/tokens como `null` e interrompe chamadas seguintes.
+- Recusa redirecionamentos HTTP em geração com credenciais e descoberta de modelos; preserva IDs de tool calls e mensagens de ferramenta entre turnos.
+- Regressões usam dados sintéticos e HTTP simulado. Nenhum modelo local ou serviço pago foi executado; esses testes validam protocolo e contabilização, não a qualidade do modelo.
 
 ## v0.3.0-alpha
 

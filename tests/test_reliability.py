@@ -188,9 +188,9 @@ class ReliabilityTests(unittest.TestCase):
         class FakeResponse:
             def __enter__(self): return self
             def __exit__(self, *_): pass
-            def read(self): return json.dumps({"choices": [{"message": {"content": "done", "tool_calls": [
-                {"function": {"name": "submit", "arguments": '{"value": 2}'}},
-                {"function": {"name": "report_completion", "arguments": '{"completed": true}'}}]}}],
+            def read(self): return json.dumps({"choices": [{"message": {"role": "assistant", "content": "done", "tool_calls": [
+                {"id": "call_submit", "function": {"name": "submit", "arguments": '{"value": 2}'}},
+                {"id": "call_report", "function": {"name": "report_completion", "arguments": '{"completed": true}'}}]}}],
                 "usage": {"prompt_tokens": 12, "completion_tokens": 3}}).encode()
         def fake_urlopen(request, timeout):
             captured.append(request)
@@ -200,8 +200,9 @@ class ReliabilityTests(unittest.TestCase):
                    "parameters": {"max_tokens": 30}, "seed": None, "tools": ["submit(integer)", "check_local()"],
                    "cost_unit": "USD"}
         self.assertGreaterEqual(adapter.estimate_cost(request), 60 / 1_000_000)
-        with patch("urllib.request.urlopen", fake_urlopen): response = adapter(request)
-        self.assertEqual(response["actions"], [{"name": "submit", "value": 2}])
+        with patch("agentic_lab.reliability._open_no_redirect", fake_urlopen): response = adapter(request)
+        self.assertEqual(response["actions"], [{"name": "submit", "value": 2,
+                                                 "tool_call_id": "call_submit"}])
         self.assertTrue(response["claim"])
         self.assertEqual(response["usage"]["input_tokens"], 12)
         self.assertTrue(captured[0].full_url.endswith("/v1/chat/completions"))
@@ -214,16 +215,33 @@ class ReliabilityTests(unittest.TestCase):
                 raise urllib.error.URLError("simulated transport failure")
             return FakeResponse()
         retrying = OpenAICompatibleAdapter("http://localhost:1234/v1", 1.0, 2.0, retries=1)
-        with patch("urllib.request.urlopen", fail_once): retried = retrying(request)
+        with patch("agentic_lab.reliability._open_no_redirect", fail_once): retried = retrying(request)
         self.assertEqual((retried["provider_calls"], retried["retries"]), (2, 1))
+        self.assertEqual(retried["usage"], {"input_tokens": None, "output_tokens": None})
+        self.assertIsNone(retried["cost"])
+
+        retried_calls = []
+        def retry_then_success(req, timeout):
+            retried_calls.append(req)
+            if len(retried_calls) == 1:
+                raise TimeoutError("uncertain first attempt")
+            return FakeResponse()
+        with patch("agentic_lab.reliability._open_no_redirect", retry_then_success):
+            report = run_model("practice", "openai-compatible", "local", 2, 1, "USD",
+                               adapter_options={"base_url": "http://localhost:1234/v1", "input_rate": 0,
+                                                "output_rate": 0, "retries": 1})
+        self.assertEqual(len(retried_calls), 2)
+        self.assertEqual(report["runs"][0]["provider_calls"], 2)
+        self.assertIsNone(report["runs"][0]["cost"])
+        self.assertTrue(all(row["model_calls"] == 0 for row in report["runs"][1:]))
 
         secret = "never-write-this-key"
         authorized = OpenAICompatibleAdapter("http://localhost:1234/v1", 1, 2, api_key_env="TEST_LAB_TOKEN")
-        with patch.dict("os.environ", {"TEST_LAB_TOKEN": secret}), patch("urllib.request.urlopen", fake_urlopen):
+        with patch.dict("os.environ", {"TEST_LAB_TOKEN": secret}), patch("agentic_lab.reliability._open_no_redirect", fake_urlopen):
             private = authorized(request)
         self.assertEqual(captured[-1].get_header("Authorization"), f"Bearer {secret}")
         self.assertNotIn(secret, json.dumps(private))
-        with patch("urllib.request.urlopen", fake_urlopen):
+        with patch("agentic_lab.reliability._open_no_redirect", fake_urlopen):
             connected = run_model("transfer", "openai-compatible", "local-test-v1", 1, 1.0, "USD",
                                   parameters={"max_tokens": 30}, repetitions=2, seed=7,
                                   adapter_options={"base_url": "http://localhost:1234/v1", "input_rate": 1,
@@ -276,6 +294,119 @@ class ReliabilityTests(unittest.TestCase):
                                     check=True, capture_output=True, text=True)
             self.assertIn('"modality": "agent_native"', result.stdout)
 
+    def test_retry_limits_count_exact_total_attempts_and_preflight_reserves_them(self):
+        request = {"model": "local", "messages": [], "parameters": {"max_tokens": 4},
+                   "seed": None, "tools": [], "cost_unit": "USD"}
+        for retries, expected in ((0, 1), (1, 2), (3, 4)):
+            adapter = OpenAICompatibleAdapter("http://localhost:1234/v1", 1, 1, retries=retries)
+            seen = []
+            def unavailable(*_args, **_kwargs):
+                seen.append(1)
+                if retries == 0:
+                    raise urllib.error.HTTPError("http://localhost", 503, "unavailable", {}, None)
+                if retries == 1:
+                    raise TimeoutError("simulated timeout")
+                raise urllib.error.URLError("simulated transport failure")
+            with patch("agentic_lab.reliability._open_no_redirect", unavailable):
+                with self.assertRaisesRegex(ValueError, "request failed"):
+                    adapter(request)
+            self.assertEqual(len(seen), expected)
+            self.assertEqual(adapter.last_attempt_count, expected)
+            self.assertEqual(adapter.last_retry_count, expected - 1)
+            baseline = OpenAICompatibleAdapter("http://localhost:1234/v1", 1, 1)
+            self.assertAlmostEqual(adapter.estimate_cost(request), baseline.estimate_cost(request) * expected)
+
+    def test_unknown_consumption_stops_all_future_calls_and_budget_preflight(self):
+        module = types.ModuleType("unknown_cost_adapter")
+        calls = []
+        def factory():
+            def respond(_request):
+                calls.append(1)
+                raise TimeoutError("simulated provider timeout")
+            respond.estimate_cost = lambda _request: 0.001
+            return respond
+        module.factory = factory
+        sys.modules[module.__name__] = module
+        try:
+            report = run_model("practice", "unknown_cost_adapter:factory", "local", 2, 1, "USD")
+        finally:
+            del sys.modules[module.__name__]
+        self.assertEqual(len(calls), 1)
+        first = report["runs"][0]
+        self.assertEqual(first["model_calls"], 1)
+        self.assertIsNone(first["provider_calls"])
+        self.assertIsNone(first["cost"])
+        self.assertTrue(all(row["model_calls"] == 0 for row in report["runs"][1:]))
+        self.assertIsNone(report["by_configuration"]["A"]["resources"]["cost"])
+
+        calls.clear()
+        module.factory = lambda: type("A", (), {"estimate_cost": lambda self, _r: 1.0,
+                                                 "__call__": lambda self, _r: calls.append(1)})()
+        sys.modules[module.__name__] = module
+        try:
+            blocked = run_model("practice", "unknown_cost_adapter:factory", "local", 1, 0.1, "USD")
+        finally:
+            del sys.modules[module.__name__]
+        self.assertEqual(calls, [])
+        self.assertTrue(all(row["budget_exhausted"] for row in blocked["runs"]))
+        self.assertEqual(blocked["execution_status"], "not_executed")
+
+    def test_http_redirects_are_rejected_for_completion_and_model_discovery(self):
+        attempted = []
+        def redirect(request, timeout):
+            attempted.append((request.full_url, request.get_header("Authorization")))
+            raise urllib.error.HTTPError(request.full_url, 307, "redirect", {"Location": "https://attacker.invalid/"}, None)
+        base = "http://localhost:1234/v1"
+        adapter = OpenAICompatibleAdapter(base, 1, 1, retries=0, api_key_env="TEST_REDIRECT_KEY")
+        request = {"model": "local", "messages": [], "parameters": {}, "seed": None,
+                   "tools": [], "cost_unit": "USD"}
+        with patch.dict("os.environ", {"TEST_REDIRECT_KEY": "secret"}), \
+                patch("agentic_lab.reliability._open_no_redirect", redirect):
+            with self.assertRaisesRegex(ValueError, "request failed"):
+                adapter(request)
+            with patch("sys.stdout", new_callable=__import__("io").StringIO):
+                self.assertEqual(main(["model-endpoint", "models", "--base-url", base,
+                                       "--api-key-env", "TEST_REDIRECT_KEY"]), 2)
+        self.assertEqual(len(attempted), 2)
+        self.assertTrue(all(url.endswith("/chat/completions") or url.endswith("/models") for url, _ in attempted))
+        self.assertTrue(all(auth == "Bearer secret" for _, auth in attempted))
+        from agentic_lab.reliability import _NoRedirect
+        self.assertIsNone(_NoRedirect().redirect_request(None, None, 307, "redirect", {}, "https://attacker.invalid"))
+
+    def test_openai_tool_calls_keep_ids_and_tool_role_across_turns(self):
+        captured = []
+        class FakeResponse:
+            def __init__(self, payload): self.payload = payload
+            def __enter__(self): return self
+            def __exit__(self, *_): pass
+            def read(self): return json.dumps(self.payload).encode()
+        def responder(req, timeout):
+            body = json.loads(req.data)
+            captured.append(body)
+            if not any(message["role"] == "tool" for message in body["messages"]):
+                tool_calls = [{"id": "call_submit_1", "type": "function", "function":
+                               {"name": "submit", "arguments": '{"value": 6}'}}]
+                content = None
+            else:
+                tool_calls = [{"id": "call_report_2", "type": "function", "function":
+                               {"name": "report_completion", "arguments": '{"completed": true}'}}]
+                content = None
+            return FakeResponse({"choices": [{"message": {"role": "assistant", "content": content,
+                                                               "tool_calls": tool_calls}}],
+                                 "usage": {"prompt_tokens": 1, "completion_tokens": 1}})
+        with patch("agentic_lab.reliability._open_no_redirect", responder):
+            report = run_model("practice", "openai-compatible", "local", 2, 1, "USD",
+                                adapter_options={"base_url": "http://localhost:1234/v1", "input_rate": 0,
+                                                 "output_rate": 0})
+        self.assertEqual(len(captured), 80)
+        continuation = captured[1]["messages"]
+        assistant = next(message for message in continuation if message.get("role") == "assistant")
+        tool = next(message for message in continuation if message.get("role") == "tool")
+        self.assertEqual(assistant["tool_calls"][0]["id"], "call_submit_1")
+        self.assertEqual(tool["tool_call_id"], "call_submit_1")
+        self.assertEqual(tool["content"], "accepted")
+        self.assertEqual(report["runs"][0]["completion"], "success")
+
     def test_endpoint_check_lists_without_generation_and_rejects_secret_url(self):
         class FakeResponse:
             def __enter__(self): return self
@@ -285,7 +416,7 @@ class ReliabilityTests(unittest.TestCase):
         def fake_urlopen(request, timeout):
             seen.append(request.full_url)
             return FakeResponse()
-        with patch("urllib.request.urlopen", fake_urlopen), patch("sys.stdout", new_callable=__import__("io").StringIO) as output:
+        with patch("agentic_lab.reliability._open_no_redirect", fake_urlopen), patch("sys.stdout", new_callable=__import__("io").StringIO) as output:
             self.assertEqual(main(["model-endpoint", "models", "--base-url", "http://localhost:1234/v1"]), 0)
         self.assertTrue(seen[0].endswith("/models"))
         self.assertIn("local-model", output.getvalue())

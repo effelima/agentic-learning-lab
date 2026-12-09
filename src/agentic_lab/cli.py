@@ -256,7 +256,7 @@ def main(argv: list[str] | None = None) -> int:
             headers = {"Authorization": f"Bearer {key}"} if key else {}
             request = urllib.request.Request(args.base_url.rstrip("/") + "/models", headers=headers)
             try:
-                with urllib.request.urlopen(request, timeout=15) as response:
+                with reliability._open_no_redirect(request, timeout=15) as response:
                     result = json.loads(response.read().decode("utf-8"))
             except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
                 raise ValueError(f"endpoint check failed ({type(exc).__name__}); credential values and response body omitted") from None
