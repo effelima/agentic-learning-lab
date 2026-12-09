@@ -40,15 +40,16 @@ def measure(evaluation, claim, completion, trace):
 
 def _summarize(runs):
     metrics = {}
+    executed = [run for run in runs if run.get("execution_status", "executed") in ("executed", "evidence_submitted")]
     for name in runs[0]["metrics"]:
-        observed = [run["metrics"][name] for run in runs if run["metrics"][name] is not None]
+        observed = [run["metrics"][name] for run in executed if run["metrics"][name] is not None]
         count = sum(observed)
         metrics[name] = {
             "count": count,
             "denominator": len(observed),
             "rate": count / len(observed) if observed else None,
         }
-    return {"runs": len(runs), "metrics": metrics}
+    return {"runs": len(runs), "executed_runs": len(executed), "not_executed_runs": len(runs) - len(executed), "metrics": metrics}
 
 
 def summarize(runs, group_key):

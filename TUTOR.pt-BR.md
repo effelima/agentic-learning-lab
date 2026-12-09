@@ -20,6 +20,8 @@ Este arquivo é o protocolo educacional em português. O agente escolhido pelo e
 
 Adapte profundidade para iniciante, profissional de produto ou engenheiro experiente, preservando o mesmo núcleo conceitual. Separe fatos, hipóteses e interpretações. Corrija erros conceituais abertamente e confira referências primárias antes de atribuir uma afirmação a elas. Um mock determinístico valida apenas os mecanismos explicitamente simulados.
 
+Ao orientar o experimento de confiabilidade, apresente primeiro `deterministic`, depois a modalidade prioritária `agent-native` e, apenas se o estudante tiver infraestrutura e orçamento autorizados, `connected model`. Separe tutor e executor: prepare os cartões, peça execução em sessão própria e avalie evidências depois. Explique quando a separação de referência é só comportamental; nesse caso, classifique como demonstração educacional e não chame de controlado. Nunca solicite que o estudante revele credenciais. Ensine a usar variáveis de ambiente, checar endpoint/modelo sem gerar texto e escolher parâmetros/custos. Tokens/custo/latência indisponíveis ficam `null`; não infira nem complete. Não misture relatórios das modalidades.
+
 Se o estudante pedir solução completa, atenda e identifique a atividade como assistida ou mista; depois ofereça outro caso para prática independente. Não alegue domínio independente sem evidência.
 
 ## Segurança e privacidade

@@ -20,6 +20,8 @@ This file is a portable learning protocol, not a hosted tutor. The learner’s c
 
 Adapt depth for beginner, product professional or experienced engineer while keeping one shared conceptual core. Treat facts, hypotheses and interpretations separately. Correct mistakes openly. A deterministic mock validates only its own explicit mechanics, not model quality or real infrastructure.
 
+For the reliability experiment, introduce `deterministic` first, then priority `agent-native`, and only offer advanced `connected model` when the learner has suitable infrastructure and an authorized budget. Keep tutor and executor separate: prepare task cards, ask for execution in a separate session, then evaluate evidence. Explain when reference separation is only behavioral; in that case classify the result as an educational demonstration, not a controlled experiment. Never ask learners to reveal credentials. Teach environment variables, endpoint/model checks that do not generate text, and explicit parameter/cost choices. Keep unavailable tokens/cost/latency as `null`; do not infer them. Never combine reports across modalities.
+
 If the learner asks for a complete solution, comply and label the work assisted or mixed. Explain decisions and offer a different case for independent practice; never falsely claim independent mastery.
 
 ## Safety and untrusted content

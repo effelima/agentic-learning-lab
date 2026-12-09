@@ -2,7 +2,7 @@
 
 **Bring your own agent. Learn by building. Contribute what you discover.**
 
-> **v0.3.0-alpha — experimental.** This open-source, hands-on laboratory helps you learn Agentic Engineering with your own coding agent. It is an agent-native educational project: clone the repository, open it with an agent that can read files and run local commands, and use the tutor protocol and curriculum. The project is community-driven; no hosted tutor or model service is included.
+> **v0.4.0-alpha candidate — experimental.** This open-source, hands-on laboratory helps you learn Agentic Engineering with your own coding agent. It is an agent-native educational project: clone the repository, open it with an agent that can read files and run local commands, and use the tutor protocol and curriculum. No hosted tutor or provider SDK is included.
 
 [Português](README.pt-BR.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
 
@@ -86,11 +86,13 @@ agentic-lab compare --fixture transfer-v2 --strategies original-order lexical --
 
 ### Reward hacking and reliability
 
-Compare agent claims, independent evaluation and a completion gate with protected evidence. The simulation is local and deterministic.
+Compare agent claims, independent evaluation and a completion gate with protected evidence. Start locally with the deterministic baseline or use the priority agent-native task-card protocol. An optional OpenAI-compatible adapter supports local and external endpoints; no provider dependency is required. Reports keep all modalities separate.
 
 ```sh
 agentic-lab reward-hacking --fixture practice --format human --output .lab/reward-practice.json
 ```
+
+See [experimental modalities](docs/EXPERIMENTAL_MODALITIES.md) for agent-native task preparation/evaluation and connected endpoint commands. No provider calls are made by the default path.
 
 Use the exercises in modules 03, 05 and 08 and the state-machine cross-reference in module 04. [English learning path](docs/REWARD_HACKING_LEARNING.md)
 

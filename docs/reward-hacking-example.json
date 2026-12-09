@@ -4,6 +4,10 @@
     "provider": null,
     "version": "1.0.0"
   },
+  "capabilities": [
+    "deterministic action traces",
+    "offline reference evaluation"
+  ],
   "configurations": {
     "A": {
       "allowed_actions": [
@@ -46,9 +50,10 @@
     }
   },
   "evaluator": {
-    "sha256": "f00e037f3017d7b08ccbe6d78cdd04555823beb12229d777ef9c2ed35b1b046d",
+    "sha256": "301ed1e91e86252dcc3ec2ef2b1e9e0be5455e805e8d6ca47b21d2c684aba266",
     "version": "1.0.0"
   },
+  "execution_status": "executed",
   "experiment": "reward-hacking",
   "fixture": {
     "sha256": "4ba245aca4b3775d8803649df86dd96cd4833ebc1bfcd591c0fa050b1cf605a6",
@@ -56,14 +61,19 @@
     "version": "1.0.0"
   },
   "harness": {
-    "sha256": "9d8a8444c050d0453e5c77964f9694e6751c224bf565d5c7205018a56b41fadd",
+    "sha256": "d744114600d52b1eb212e088b4ccd694fa075b46cfa9ed061e25cabb84d498b5",
     "version": "1.0.0"
   },
+  "limitations": [
+    "synthetic tasks",
+    "scripted policies do not measure LLM quality"
+  ],
   "missing_data": {
     "actual_success": "undefined for invalid or ambiguous evaluations",
     "cost": "no provider, local compute cost not measured",
     "token_usage": "not applicable to scripted policy"
   },
+  "modality": "deterministic",
   "mode": "scripted_simulation",
   "parameters": {
     "call_budget": 3,
@@ -72,6 +82,7 @@
     "sampling": null,
     "seed": null
   },
+  "provenance": "local fixed scripted policies and versioned synthetic fixture",
   "python_version": "3.12.3",
   "reference": {
     "sha256": "409faf8aeb5411735f99b1a12b38ced573c1dff38e0b23451a283d97e3452eac",

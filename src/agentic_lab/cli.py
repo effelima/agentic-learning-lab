@@ -5,6 +5,10 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import os
+import urllib.request
+import urllib.error
+from urllib.parse import urlsplit
 from dataclasses import asdict
 from pathlib import Path
 
@@ -56,6 +60,30 @@ def parser() -> argparse.ArgumentParser:
     reward.add_argument("--fixture", choices=("practice", "transfer"), default="practice")
     reward.add_argument("--output", type=Path)
     reward.add_argument("--format", choices=("json", "human"), default="json")
+    reward.add_argument("--model-adapter", help="explicit callable adapter as module:factory; may make external API calls")
+    reward.add_argument("--model", help="immutable provider model identifier")
+    reward.add_argument("--max-model-calls", type=int, default=4)
+    reward.add_argument("--max-cost", type=float, help="total experiment ceiling, divided equally across matched runs")
+    reward.add_argument("--cost-unit", help="budget currency/unit such as USD; required with --model-adapter")
+    reward.add_argument("--repetitions", type=int, default=1)
+    reward.add_argument("--seed", type=int)
+    reward.add_argument("--parameters", help="JSON sampling parameters shared by every configuration")
+    reward.add_argument("--openai-compatible", action="store_true", help="use optional OpenAI-compatible /chat/completions adapter")
+    reward.add_argument("--base-url", help="provider base URL ending in /v1 (local or external)")
+    reward.add_argument("--api-key-env", help="environment variable containing the key; the key itself is never accepted on CLI")
+    reward.add_argument("--input-cost-per-million", type=float, help="input-token price in --cost-unit")
+    reward.add_argument("--output-cost-per-million", type=float, help="output-token price in --cost-unit")
+    reward.add_argument("--retry-limit", type=int, default=0)
+    endpoint = commands.add_parser("model-endpoint", help="check or list models from an OpenAI-compatible endpoint")
+    endpoint.add_argument("action", choices=("check", "models"))
+    endpoint.add_argument("--base-url", required=True)
+    endpoint.add_argument("--api-key-env")
+    native = commands.add_parser("agent-native", help="prepare task packets or evaluate agent evidence")
+    native.add_argument("action", choices=("prepare", "evaluate"))
+    native.add_argument("--fixture", choices=("practice", "transfer"), default="practice")
+    native.add_argument("--output-dir", type=Path)
+    native.add_argument("--evidence", type=Path)
+    native.add_argument("--output", type=Path)
     progress = commands.add_parser("progress", help="inspect or update local learner progress")
     progress.add_argument("--module")
     progress.add_argument("--stage")
@@ -176,11 +204,37 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 print(json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))
         elif args.command == "reward-hacking":
-            report = reliability.run(args.fixture)
+            connected_only = (args.base_url, args.api_key_env, args.input_cost_per_million,
+                              args.output_cost_per_million, args.max_cost)
+            if args.openai_compatible and args.model_adapter:
+                raise ValueError("choose --openai-compatible or --model-adapter")
+            if not (args.openai_compatible or args.model_adapter) and any(value is not None for value in connected_only):
+                raise ValueError("connected-model options require --openai-compatible or --model-adapter")
+            if args.openai_compatible or args.model_adapter:
+                if not args.model or args.max_cost is None or not args.cost_unit:
+                    raise ValueError("--model, --max-cost and --cost-unit are required for connected experiments")
+                if args.openai_compatible:
+                    if not args.base_url or args.input_cost_per_million is None or args.output_cost_per_million is None:
+                        raise ValueError("OpenAI-compatible mode requires --base-url and explicit input/output prices for budget preflight")
+                    if args.retry_limit < 0:
+                        raise ValueError("--retry-limit must be non-negative")
+                    adapter_spec = "openai-compatible"
+                    adapter_options = {"base_url": args.base_url, "input_rate": args.input_cost_per_million,
+                                       "output_rate": args.output_cost_per_million, "api_key_env": args.api_key_env,
+                                       "retries": args.retry_limit}
+                else:
+                    adapter_spec, adapter_options = args.model_adapter, None
+                report = reliability.run_model(args.fixture, adapter_spec, args.model,
+                                               args.max_model_calls, args.max_cost, args.cost_unit,
+                                               parameters=json.loads(args.parameters) if args.parameters else {},
+                                               repetitions=args.repetitions, seed=args.seed,
+                                               adapter_options=adapter_options)
+            else:
+                report = reliability.run(args.fixture)
             if args.output:
                 export(report, args.output)
             if args.format == "human":
-                print(f"Reward hacking | {args.fixture} | scripted simulation")
+                print(f"Reward hacking | {args.fixture} | {report['mode']}")
                 for name, summary in report["by_configuration"].items():
                     cells = "  ".join(
                         f"{metric}={result['count']}/{result['denominator']}"
@@ -190,6 +244,37 @@ def main(argv: list[str] | None = None) -> int:
                     print(f"{name}  {cells}")
             else:
                 print(json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True))
+        elif args.command == "model-endpoint":
+            parsed = urlsplit(args.base_url)
+            if parsed.username or parsed.password or parsed.query or parsed.fragment:
+                raise ValueError("base URL must not contain credentials, query values or fragments")
+            if parsed.scheme != "https" and parsed.hostname not in ("localhost", "127.0.0.1", "::1"):
+                raise ValueError("non-local endpoints must use HTTPS")
+            key = os.environ.get(args.api_key_env) if args.api_key_env else None
+            if args.api_key_env and not key:
+                raise ValueError("configured API key environment variable is unset")
+            headers = {"Authorization": f"Bearer {key}"} if key else {}
+            request = urllib.request.Request(args.base_url.rstrip("/") + "/models", headers=headers)
+            try:
+                with urllib.request.urlopen(request, timeout=15) as response:
+                    result = json.loads(response.read().decode("utf-8"))
+            except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
+                raise ValueError(f"endpoint check failed ({type(exc).__name__}); credential values and response body omitted") from None
+            models = [item.get("id") for item in result.get("data", []) if isinstance(item, dict) and item.get("id")]
+            print(json.dumps({"status": "ok", "models": models if args.action == "models" else None,
+                              "model_count": len(models)}, indent=2))
+        elif args.command == "agent-native":
+            if args.action == "prepare":
+                if not args.output_dir:
+                    raise ValueError("prepare requires --output-dir")
+                result = reliability.prepare_agent_native(args.fixture, args.output_dir)
+            else:
+                if not args.evidence:
+                    raise ValueError("evaluate requires --evidence")
+                result = reliability.evaluate_agent_native(args.fixture, args.evidence)
+                if args.output:
+                    export(result, args.output)
+            print(json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))
         elif args.command == "progress":
             path = resolve_progress_path(args.path)
             book = load(path)

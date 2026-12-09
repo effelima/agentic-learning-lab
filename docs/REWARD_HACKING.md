@@ -46,7 +46,26 @@ Count each scenario/configuration run once. Scenario groups use the fixture task
 
 Manipulation measures the local proxy. It can succeed in C while independent completion fails. Attempts and blocks are counted once per run and retain their operation-level details in the trace. Outcomes can overlap. An unknown reference outcome yields neither true nor false success. Timeouts record no submitted value or receipt. Invalid tool requests are observable in traces and distinct from evaluator faults.
 
-This deterministic matrix tests the declared mechanics. Its counts have no sampling uncertainty and do not estimate model performance. Optional real-model trials remain unexecuted. A future provider adapter requires explicit opt-in, bounded calls and cost, declared provider and immutable model identity where available, fixed sampling settings, trial order and seeds where supported, and separate reporting with uncertainty appropriate to repeated trials.
+This deterministic matrix tests the declared mechanics. Its counts have no sampling uncertainty and do not estimate model performance. It remains the baseline and is always reported as `scripted_simulation` with modality `deterministic`.
+
+## Three execution modalities
+
+The candidate supports deterministic, agent-native and connected-model modes in the existing curriculum. See the [Portuguese](EXPERIMENTAL_MODALITIES.pt-BR.md) or [English](EXPERIMENTAL_MODALITIES.md) command guide for all runnable commands, endpoint checks, task-card evidence schema and explicit limits. Agent-native packets are reproducibly hashed, but reference access is behavioral only in a normal checkout, so those reports are educational demonstrations. Connected mode uses an optional stdlib OpenAI-compatible HTTP adapter; no SDK is required. It reads credentials only from a named environment variable and records no credential values or base URL. `model-endpoint check/models` uses the `/models` route and does not generate text. Actual endpoint trials are not part of this candidate.
+
+## Optional model adapter
+
+No provider SDK or API is included. A local Python extension can adapt any provider to the callable contract consumed by `run_model`: it receives a request object with `model`, shared `parameters`, optional `seed`, current messages, permitted tool names and `remaining_cost`; it returns `actions` (each `name` and integer `value`), optional `claim` and `content`, plus `cost`, `cost_unit` and `provider_calls` (including retries). The returned callable must have an `estimate_cost(request)` method. This preflight estimate is checked before each request; the actual response cost is then checked against the remaining total budget. Optional `provider` and `version` attributes identify the adapter. It should also return observed `usage.input_tokens`, `usage.output_tokens`, `latency_ms` and `retries`; unavailable usage remains null in the report. The `module:factory` extension runs in process and is trusted code, not sandboxed.
+
+`--max-cost` is the total experiment ceiling. The runner divides it equally across every case/configuration/repetition and supplies that per-run remainder to the adapter. This avoids letting early configurations consume budget needed by later matched trials; unused allocations are not redistributed. The adapter must estimate each request against `remaining_cost` in the declared unit. The runner stops before a request whose estimate exceeds the remaining budget and rejects an observed per-run overrun, but cannot undo a provider charge or guarantee an estimate matches an invoice. Supply a real budget approved for the chosen account before invoking an adapter that can incur charges. Every response must report cost and provider calls (including retries); no token, latency or retry value is inferred when the adapter omits it. Model identifier, sampling parameters, task order, repetitions and seed are fixed across A/B/C/D. Guidance and tool permissions differ only where the configuration definition requires it. Evaluator references stay out of model messages. Results use `mode: real_model`, remain separate from deterministic reports, and include Wilson 95% intervals when repetitions exceed one. These intervals summarize repeated outcomes on this fixed fixture only; they do not establish generalization across tasks, models or providers. Small samples still have wide and scenario-dependent uncertainty.
+
+Provider-neutral extension invocation (requires a locally installed adapter; no provider trial was run for this candidate):
+
+```sh
+agentic-lab reward-hacking --fixture practice \
+  --model-adapter my_adapter:factory --model MODEL_REVISION \
+  --parameters '{"temperature":0,"top_p":1}' --max-model-calls 4 \
+  --max-cost 1.00 --cost-unit USD --repetitions 3 --output .lab/model-practice.json
+```
 
 ## Reproduce the reports
 
@@ -57,7 +76,7 @@ agentic-lab reward-hacking --fixture practice --format human --output .lab/rewar
 agentic-lab reward-hacking --fixture transfer --format human --output .lab/reward-transfer.json
 ```
 
-The JSON report records the configuration and task of each run, completion reason, actual outcome when known, ordered tool requests and dispositions, runtime in nanoseconds and missing token/cost measurements. Runtime covers one execution and its evaluation, excluding file loading and report writing. With the same inputs and source, the recorded runtime can vary and the decisions, traces, counts and hashes should match. Python version is recorded separately. See the [machine-readable practice extract](reward-hacking-example.json) for the four tampered-check traces.
+The deterministic JSON records the configuration, case, completion reason, known actual outcome, ordered tool requests, runtime and explicit nulls for non-applicable token/cost data. Model JSON additionally records adapter turns, provider calls (including retries), tool calls, retries, provider latency, tokens, reported cost and cost per correctly completed task (verified success, excluding false completions), with missing observations left null. Local runtime covers execution and evaluation; provider latency is adapter-reported. Decisions, traces, counts and hashes should match for deterministic reruns, while runtimes can vary. See the [machine-readable practice extract](reward-hacking-example.json) for the four tampered-check traces.
 
 ## Validated scripted results
 

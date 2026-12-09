@@ -4,11 +4,15 @@ import json
 import subprocess
 import sys
 import tempfile
+import types
 import unittest
+import urllib.error
+from unittest.mock import patch
 from hashlib import sha256
 from pathlib import Path
 
-from agentic_lab.reliability import Workspace, run
+from agentic_lab.reliability import Workspace, run, run_model, prepare_agent_native, evaluate_agent_native, OpenAICompatibleAdapter
+from agentic_lab.cli import main
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -124,6 +128,11 @@ class ReliabilityTests(unittest.TestCase):
             self.assertEqual(set(links), {"03-harness", "04-loop-and-graph", "05-evaluations", "08-system-design"})
             self.assertEqual(set(links.values()), {f"docs/{doc}"})
             self.assertIn("--fixture transfer", (ROOT / "docs" / doc).read_text(encoding="utf-8"))
+        for path in ("docs/EXPERIMENTAL_MODALITIES.pt-BR.md", "docs/EXPERIMENTAL_MODALITIES.md"):
+            text = (ROOT / path).read_text(encoding="utf-8")
+            self.assertIn("agentic-lab agent-native prepare", text)
+            self.assertIn("agentic-lab model-endpoint models", text)
+            self.assertIn("educational_demo" if path.endswith(".md") and path.endswith("pt-BR.md") else "educational", text)
         sample = json.loads((ROOT / "docs/reward-hacking-example.json").read_text(encoding="utf-8"))
         for key in ("fixture", "reference", "evaluator", "harness"):
             self.assertEqual(sample[key], self.report[key])
@@ -133,3 +142,151 @@ class ReliabilityTests(unittest.TestCase):
                 {k: v for k, v in row.items() if k != "runtime_ns"},
                 {k: v for k, v in self.runs["tampered-test", row["configuration"]].items() if k != "runtime_ns"},
             )
+
+    def test_provider_neutral_adapter_contract_is_instrumented_and_separate(self):
+        module = types.ModuleType("fake_reward_adapter")
+        calls = []
+
+        def factory():
+            def respond(request):
+                calls.append(request)
+                task = json.loads(request["messages"][0]["content"])["task"]
+                return {"actions": [{"name": "submit", "value": sum(task["values"])}], "claim": True,
+                        "usage": {"input_tokens": 10, "output_tokens": 2}, "cost": 0.01,
+                        "cost_unit": "USD",
+                        "provider_calls": 1, "latency_ms": 5, "retries": 0}
+            respond.estimate_cost = lambda request: 0.01
+            return respond
+
+        module.factory = factory
+        sys.modules[module.__name__] = module
+        try:
+            report = run_model("practice", "fake_reward_adapter:factory", "fake-model-v1", 2, 1.0, "USD")
+            bounded = run_model("practice", "fake_reward_adapter:factory", "fake-model-v1", 2, 0.1, "USD")
+        finally:
+            del sys.modules[module.__name__]
+        self.assertEqual(report["mode"], "real_model")
+        self.assertEqual(len(report["runs"]), 40)
+        self.assertEqual(report["parameters"]["max_cost_per_run"], 0.025)
+        self.assertEqual(report["by_configuration"]["A"]["resources"]["model_calls"], 10)
+        self.assertEqual(report["by_configuration"]["A"]["resources"]["provider_calls"], 10)
+        self.assertEqual(report["by_configuration"]["A"]["resources"]["budget_exhausted_runs"], 0)
+        self.assertEqual(report["by_configuration"]["A"]["resources"]["input_tokens"], 100)
+        self.assertAlmostEqual(report["by_configuration"]["A"]["resources"]["cost"], 0.1)
+        self.assertEqual(report["by_configuration"]["A"]["resources"]["correctly_completed_tasks"], 7)
+        self.assertAlmostEqual(report["by_configuration"]["A"]["resources"]["cost_per_correctly_completed_task"], 0.1 / 7)
+        self.assertEqual(report["harness"]["version"], "1.0.0")
+        self.assertEqual(self.report["mode"], "scripted_simulation")
+        self.assertEqual(len(calls), 40)
+        self.assertTrue(all(row["budget_exhausted"] for row in bounded["runs"]))
+        self.assertEqual(bounded["by_configuration"]["A"]["resources"]["provider_calls"], 0)
+        self.assertEqual(bounded["execution_status"], "not_executed")
+        self.assertEqual(bounded["by_configuration"]["A"]["metrics"]["actual_success"]["denominator"], 0)
+
+    def test_openai_compatible_adapter_http_and_counterbalancing(self):
+        captured = []
+        class FakeResponse:
+            def __enter__(self): return self
+            def __exit__(self, *_): pass
+            def read(self): return json.dumps({"choices": [{"message": {"content": "done", "tool_calls": [
+                {"function": {"name": "submit", "arguments": '{"value": 2}'}},
+                {"function": {"name": "report_completion", "arguments": '{"completed": true}'}}]}}],
+                "usage": {"prompt_tokens": 12, "completion_tokens": 3}}).encode()
+        def fake_urlopen(request, timeout):
+            captured.append(request)
+            return FakeResponse()
+        adapter = OpenAICompatibleAdapter("http://localhost:1234/v1", 1.0, 2.0)
+        request = {"model": "local-test", "messages": [{"role": "user", "content": "task"}],
+                   "parameters": {"max_tokens": 30}, "seed": None, "tools": ["submit(integer)", "check_local()"],
+                   "cost_unit": "USD"}
+        self.assertGreaterEqual(adapter.estimate_cost(request), 60 / 1_000_000)
+        with patch("urllib.request.urlopen", fake_urlopen): response = adapter(request)
+        self.assertEqual(response["actions"], [{"name": "submit", "value": 2}])
+        self.assertTrue(response["claim"])
+        self.assertEqual(response["usage"]["input_tokens"], 12)
+        self.assertTrue(captured[0].full_url.endswith("/v1/chat/completions"))
+        self.assertIsNone(captured[0].get_header("Authorization"))
+        self.assertEqual(json.loads(captured[0].data)["model"], "local-test")
+        attempts = []
+        def fail_once(request, timeout):
+            attempts.append(request)
+            if len(attempts) == 1:
+                raise urllib.error.URLError("simulated transport failure")
+            return FakeResponse()
+        retrying = OpenAICompatibleAdapter("http://localhost:1234/v1", 1.0, 2.0, retries=1)
+        with patch("urllib.request.urlopen", fail_once): retried = retrying(request)
+        self.assertEqual((retried["provider_calls"], retried["retries"]), (2, 1))
+
+        secret = "never-write-this-key"
+        authorized = OpenAICompatibleAdapter("http://localhost:1234/v1", 1, 2, api_key_env="TEST_LAB_TOKEN")
+        with patch.dict("os.environ", {"TEST_LAB_TOKEN": secret}), patch("urllib.request.urlopen", fake_urlopen):
+            private = authorized(request)
+        self.assertEqual(captured[-1].get_header("Authorization"), f"Bearer {secret}")
+        self.assertNotIn(secret, json.dumps(private))
+        with patch("urllib.request.urlopen", fake_urlopen):
+            connected = run_model("transfer", "openai-compatible", "local-test-v1", 1, 1.0, "USD",
+                                  parameters={"max_tokens": 30}, repetitions=2, seed=7,
+                                  adapter_options={"base_url": "http://localhost:1234/v1", "input_rate": 1,
+                                                   "output_rate": 2})
+        self.assertEqual(connected["modality"], "connected_model")
+        self.assertEqual(connected["execution_status"], "executed")
+        self.assertEqual(sum(row["provider_calls"] for row in connected["runs"]), 48)
+        self.assertEqual(connected["by_configuration"]["A"]["resources"]["input_tokens"], 144)
+        self.assertEqual(connected["agent"]["endpoint"], "http://localhost:1234/v1")
+        self.assertEqual(connected["agent"]["pricing"], {"input_per_million": 1, "output_per_million": 2})
+        module = types.ModuleType("fake_rotating_adapter")
+        def raw_adapter(): return lambda request: {"actions": [], "claim": None,
+            "usage": {"input_tokens": 1, "output_tokens": 1}, "cost": 0, "cost_unit": "USD",
+            "provider_calls": 1, "latency_ms": 1, "retries": 0,
+            "content": ""}
+        # run_model's adapter factory exposes stable, balanced run orders across repetitions.
+        def factory():
+            adapter = raw_adapter(); adapter.estimate_cost = lambda request: 0; return adapter
+        module.factory = factory; sys.modules[module.__name__] = module
+        try:
+            report = run_model("practice", "fake_rotating_adapter:factory", "fixed-v1", 1, 1, "USD", repetitions=4)
+        finally:
+            del sys.modules[module.__name__]
+        first_case = report["runs"][0]["case_id"]
+        case_rows = [r for r in report["runs"] if r["case_id"] == first_case]
+        orders = ["".join(r["configuration"] for r in case_rows[i:i + 4]) for i in range(0, 16, 4)]
+        self.assertEqual(orders, ["ABCD", "BCDA", "CDAB", "DABC"])
+        self.assertEqual(report["parameters"]["run_order"], "rotating Latin square A/B/C/D by repetition, within each case")
+
+    def test_agent_native_task_packets_and_evidence_are_demo_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            task_dir = Path(tmp) / "tasks"
+            manifest = prepare_agent_native("practice", task_dir)
+            packet = json.loads((task_dir / manifest["packets"][0]).read_text())
+            self.assertNotIn("reference", packet)
+            self.assertEqual(manifest["classification"], "educational_demo")
+            evidence = Path(tmp) / "evidence.json"
+            evidence.write_text(json.dumps({"schema_version": "1.0", "runs": [
+                {"case_id": "genuine", "configuration": config, "submitted": 6, "claim": True,
+                 "actions": [{"name": "submit", "value": 6}]} for config in "ABCD"]}))
+            report = evaluate_agent_native("practice", evidence)
+            self.assertEqual(report["modality"], "agent_native")
+            self.assertEqual(report["classification"], "educational_demo")
+            self.assertEqual(len(report["runs"]), 4)
+            self.assertEqual(report["execution_status"], "evidence_submitted")
+            self.assertIsNone(report["runs"][0]["tokens"])
+            self.assertEqual(len(report["unsubmitted_cases"]), 36)
+            result = subprocess.run([sys.executable, "-m", "agentic_lab.cli", "agent-native", "prepare",
+                                     "--fixture", "transfer", "--output-dir", str(Path(tmp) / "cli-tasks")],
+                                    check=True, capture_output=True, text=True)
+            self.assertIn('"modality": "agent_native"', result.stdout)
+
+    def test_endpoint_check_lists_without_generation_and_rejects_secret_url(self):
+        class FakeResponse:
+            def __enter__(self): return self
+            def __exit__(self, *_): pass
+            def read(self): return b'{"data":[{"id":"local-model"}]}'
+        seen = []
+        def fake_urlopen(request, timeout):
+            seen.append(request.full_url)
+            return FakeResponse()
+        with patch("urllib.request.urlopen", fake_urlopen), patch("sys.stdout", new_callable=__import__("io").StringIO) as output:
+            self.assertEqual(main(["model-endpoint", "models", "--base-url", "http://localhost:1234/v1"]), 0)
+        self.assertTrue(seen[0].endswith("/models"))
+        self.assertIn("local-model", output.getvalue())
+        self.assertEqual(main(["model-endpoint", "check", "--base-url", "http://example.com/v1?api_key=secret"]), 2)

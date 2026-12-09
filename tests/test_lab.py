@@ -388,7 +388,7 @@ class LabTests(unittest.TestCase):
         for name, digest in expected.items():
             self.assertEqual(hashlib.sha256((DATA / name).read_bytes()).hexdigest(), digest)
         readme = (root / "README.md").read_text(encoding="utf-8")
-        self.assertIn("v0.3.0-alpha", readme)
+        self.assertIn("v0.4.0-alpha", readme)
         self.assertIn("not a complete RAG pipeline", readme)
         demo = (root / "docs/DEMO.md").read_text(encoding="utf-8")
         for metric in ("0.166667", "0.472222", "0.722222"):
