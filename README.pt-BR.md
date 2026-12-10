@@ -2,7 +2,7 @@
 
 **Traga seu próprio agente. Aprenda construindo. Compartilhe o que descobrir.**
 
-> **candidato v0.4.0-alpha — experimental.** Um laboratório aberto e prático para aprender Agentic Engineering com seu próprio agente de programação. Clone o repositório, abra-o em um agente capaz de ler arquivos e executar comandos locais e use o currículo e o protocolo do tutor. Não inclui tutor hospedado nem SDK de provedor.
+> **v0.4.0-alpha — versão alfa publicada e experimental.** Um laboratório aberto e prático para aprender Agentic Engineering com seu próprio agente de programação. Clone o repositório, abra-o em um agente capaz de ler arquivos e executar comandos locais e use o currículo e o protocolo do tutor. Não inclui tutor hospedado nem SDK de provedor. [Notas da versão](https://github.com/effelima/agentic-learning-lab/releases/tag/v0.4.0-alpha).
 
 [English](README.md) · [Roteiro educacional](ROADMAP.md) · [Como contribuir](CONTRIBUTING.md)
 
@@ -18,6 +18,8 @@ A referência de recuperação **não é um pipeline RAG completo**: não implem
 ## Início rápido
 
 Requer Python 3.11+ e SQLite com FTS5. A instalação básica não exige dependências Python de runtime nem chamadas a modelos.
+
+Não é necessário saber programar para discutir e interpretar os exercícios; a execução prática requer um ambiente Python e um agente ou terminal capaz de executar comandos locais. Não há laboratório disponível apenas pelo navegador.
 
 Linux/macOS (use `python3` quando não existir o alias `python`):
 
@@ -41,7 +43,9 @@ agentic-lab compare --fixture practice-v2 --top-k 3 --format human
 py -m unittest discover -s tests -v
 ```
 
-O wheel inclui currículo e fixtures e permite executar a CLI fora da árvore do código-fonte. Se SQLite informar que FTS5 não está disponível, use uma compilação do Python ligada a SQLite com FTS5; `agentic-lab run --strategy original-order` não depende de FTS5.
+Essa comparação rápida verifica a instalação; ela pula o ciclo do tutor que pede uma hipótese antes do experimento. Para estudar, inicie a sessão abaixo e formule sua previsão antes de executar.
+
+Para instalar um wheel já compilado, use `python -m pip install dist/agentic_engineering_lab-*.whl`. O pacote inclui currículo, fixtures e guias de modalidades experimentais para a CLI e o material vinculado ficarem disponíveis fora do checkout. Se SQLite informar que FTS5 não está disponível, use uma compilação do Python ligada a SQLite com FTS5; `agentic-lab run --strategy original-order` não depende de FTS5.
 
 ## Iniciar uma sessão
 
@@ -50,6 +54,8 @@ Abra o checkout em seu agente de programação e peça:
 > Leia AGENTS.md, TUTOR.pt-BR.md e o guia do módulo em português. Inicie ou retome minha sessão em português. Pergunte o que já sei, recomende um módulo e me guie por Learn → Explore → Predict → Build → Evaluate → Reflect. Peça minha previsão antes de executar e só registre algo se eu solicitar.
 
 O modelo de interação aceita qualquer agente capaz de ler arquivos e executar comandos locais. Nenhum provedor foi validado independentemente; a adesão ao protocolo varia. Você controla o ritmo e pode pedir uma solução completa; o tutor deve identificá-la como assistida e oferecer outro caso para prática independente.
+
+Profissionais de produto podem se concentrar em hipóteses, trade-offs e interpretação sem escrever código; as etapas práticas ainda exigem um agente local ou terminal que execute comandos.
 
 O progresso fica local e separado por módulo:
 
@@ -77,6 +83,8 @@ Compare declarações do agente, avaliação independente e uma barreira de conc
 ```sh
 agentic-lab reward-hacking --fixture practice --format human --output .lab/reward-practice.json
 ```
+
+A saída human é um resumo compacto. Use `--format json` para inspecionar evidência por execução, hashes de proveniência e campos ausentes; `--output` salva o relatório para consulta.
 
 Consulte [modalidades experimentais](docs/EXPERIMENTAL_MODALITIES.pt-BR.md) para preparar/avaliar tarefas agent-native e configurar endpoints connected. O caminho padrão não faz chamadas a provedores.
 
@@ -130,7 +138,7 @@ Resultados registram hashes dos dados, configuração e versões, métricas por 
 7. Fine-tuning
 8. AI System Design
 
-Consulte [CONTRIBUTING.md](CONTRIBUTING.md), [Código de conduta](CODE_OF_CONDUCT.md) e [Segurança](SECURITY.md) para participar. Não há interface web, servidor, chatbot hospedado, infraestrutura cloud, Docker obrigatório, GPU obrigatória ou dependência de provedor. Testes determinísticos não comprovam eficácia educacional; não alegamos piloto com estudantes nem compatibilidade entre provedores.
+Consulte [CONTRIBUTING.md](CONTRIBUTING.md), [Código de conduta](CODE_OF_CONDUCT.md) e [Segurança](SECURITY.md) para participar. [Envie feedback ou relate um problema](https://github.com/effelima/agentic-learning-lab/issues/new/choose). Não há interface web, servidor, chatbot hospedado, infraestrutura cloud, Docker obrigatório, GPU obrigatória ou dependência de provedor. Testes determinísticos não comprovam eficácia educacional; não alegamos piloto com estudantes nem compatibilidade entre provedores.
 
 ## Licença e manutenção
 

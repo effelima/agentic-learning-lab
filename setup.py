@@ -10,6 +10,7 @@ RESOURCE_FILES = [
     "curriculum.json", "curriculum.en.json",
     "docs/DEMO.md", "docs/ARCHITECTURE.md", "docs/PUBLICATION_MANIFEST.md",
     "docs/SEMANTIC_RETRIEVAL.md", "docs/SEMANTIC_RETRIEVAL_RESULTS.md",
+    "docs/EXPERIMENTAL_MODALITIES.md", "docs/EXPERIMENTAL_MODALITIES.pt-BR.md",
     "docs/evaluation-protocol.md", "docs/agent-compatibility-template.md",
     "docs/metrics-and-fixtures.md", "docs/good-first-issues.md",
     "docs/REWARD_HACKING.md", "docs/REWARD_HACKING_LEARNING.md",

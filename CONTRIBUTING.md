@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for helping improve this experimental educational laboratory. Start with README, AGENTS.md and the relevant module. Contributions may improve curriculum, exercises, conceptual accuracy, tutor methodology, agent compatibility evidence, synthetic datasets, strategies, evaluation metrics, reproducibility, documentation and learning experience.
+Thank you for helping improve this experimental educational laboratory. Start with README and this guide, then open the relevant content. Read AGENTS.md and TUTOR.md when you need to understand or change the learner-facing agent workflow. Contributions may improve curriculum, exercises, conceptual accuracy, tutor methodology, agent compatibility evidence, synthetic datasets, strategies, evaluation metrics, reproducibility, documentation and learning experience.
 
 ## Set up and validate
 
@@ -32,6 +32,6 @@ New data must be synthetic or explicitly authorized, have provenance and label r
 
 ## Pull requests
 
-Use the PR template. Include tests and the exact commands/results; distinguish validation from hypothesis. Explain learner impact, reproducibility, known limits, provenance and any optional dependency. Never commit `.lab/`, personal learning records, local paths, credentials, proprietary/customer data, private backlog or generated results. Do not claim real-student effectiveness or provider compatibility without independent evidence.
+Use the PR template. Include tests when they apply and exact commands/results; for a documentation-only change, state what you checked or mark tests not applicable. Keep responses concise and mark unrelated template sections not applicable. Distinguish validation from hypothesis. Explain learner impact, reproducibility, known limits, provenance and any optional dependency. Never commit `.lab/`, personal learning records, local paths, credentials, proprietary/customer data, private backlog or generated results. Do not claim real-student effectiveness or provider compatibility without independent evidence.
 
-See CODE_OF_CONDUCT.md and SECURITY.md. Draft contribution ideas are in `docs/good-first-issues.md`; please check current repository issues before starting work.
+See CODE_OF_CONDUCT.md and SECURITY.md. [Send feedback or report an issue](https://github.com/effelima/agentic-learning-lab/issues/new/choose). Draft contribution ideas are in `docs/good-first-issues.md`; they are proposals, so check current repository issues before starting work.

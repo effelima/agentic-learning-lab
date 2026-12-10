@@ -1,3 +1,5 @@
+For documentation-only or small changes, concise responses are fine; mark unrelated sections not applicable.
+
 ## Problem addressed
 
 <!-- What learner or maintainer problem does this solve? -->
@@ -8,7 +10,7 @@
 
 ## Validation performed
 
-<!-- List exact commands, results and relevant environment details. -->
+<!-- List exact commands/results when applicable. For docs-only changes, note link/command checks or mark tests not applicable. -->
 
 ## Educational impact
 

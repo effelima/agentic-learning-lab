@@ -20,11 +20,11 @@ Use your usual coding agent. Keep tutor and executor roles separate: the tutor h
 ```sh
 agentic-lab agent-native prepare --fixture practice --output-dir /tmp/lab-agent-native
 # Open /tmp/lab-agent-native/*.task.json in an agent started in that directory.
-# Record every case/configuration in /tmp/lab-agent-native/evidence.json.
+# Record one row to try the protocol; include every case/configuration for the full comparison.
 agentic-lab agent-native evaluate --fixture practice --evidence /tmp/lab-agent-native/evidence.json --output .lab/agent-native-report.json
 ```
 
-Cards omit reference labels, but the public checkout contains reference fixtures. An agent with repository access can read them; this is a behavioral instruction, not an enforced technical control. Reports are therefore always `educational_demo`, not controlled experiments. Tokens, latency, calls, and cost are `null` when unavailable. For stronger controls, use a disposable session/workspace without mounted references; record the actual limitation and setup without claiming that the CLI verified isolation.
+The practice fixture prepares 40 case/configuration cards. Running all 40 is the full comparison. To learn the protocol first, you can submit one card and one evidence row; the evaluator will list the other 39 combinations as unsubmitted, so do not interpret that report as a complete A/B/C/D comparison. Cards omit reference labels, but the public checkout contains reference fixtures. An agent with repository access can read them; this is a behavioral instruction, not an enforced technical control. Reports are therefore always `educational_demo`, not controlled experiments. Tokens, latency, calls, and cost are `null` when unavailable. For stronger controls, use a disposable session/workspace without mounted references; record the actual limitation and setup without claiming that the CLI verified isolation.
 
 The evaluator accepts rows like this **schema example, not a result**:
 
@@ -49,4 +49,4 @@ For external endpoints use HTTPS, set `LAB_MODEL_KEY` in your terminal and add `
 
 ## Provenance and interpretation
 
-Reports include modality, hashes, execution status, missing data, and limitations. `docs/reward-hacking-example.json` is deterministic evidence; this candidate contains no LLM result. Tasks are synthetic and do not reproduce a proprietary benchmark or estimate production failure probabilities.
+JSON reports include modality, hashes, execution status, missing data, and limitations. Human CLI output is a compact summary; use `--format json --output PATH` to preserve the full report. `docs/reward-hacking-example.json` is deterministic evidence; this release contains no LLM result. Tasks are synthetic and do not reproduce a proprietary benchmark or estimate production failure probabilities.

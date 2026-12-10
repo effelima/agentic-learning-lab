@@ -2,7 +2,7 @@
 
 **Bring your own agent. Learn by building. Contribute what you discover.**
 
-> **v0.4.0-alpha candidate — experimental.** This open-source, hands-on laboratory helps you learn Agentic Engineering with your own coding agent. It is an agent-native educational project: clone the repository, open it with an agent that can read files and run local commands, and use the tutor protocol and curriculum. No hosted tutor or provider SDK is included.
+> **v0.4.0-alpha — published experimental release.** This open-source, hands-on laboratory helps you learn Agentic Engineering with your own coding agent. It is an agent-native educational project: clone the repository, open it with an agent that can read files and run local commands, and use the tutor protocol and curriculum. No hosted tutor or provider SDK is included. [Release notes](https://github.com/effelima/agentic-learning-lab/releases/tag/v0.4.0-alpha).
 
 [Português](README.pt-BR.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
 
@@ -20,13 +20,15 @@ This retrieval reference lab is **not a complete RAG pipeline**: it does not imp
 
 Requires Python 3.11+ with SQLite FTS5. The base install has no runtime package dependencies and makes no model calls.
 
+You do not need programming experience to discuss and interpret the exercises, but hands-on runs require a Python environment and an agent or terminal that can execute local commands. There is no browser-only lab.
+
 Linux/macOS (use `python3` where `python` is unavailable):
 
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -e .
-agentic-lab modules --format human
+agentic-lab modules --language en --format human
 agentic-lab compare --fixture practice-v2 --top-k 3 --format human
 python -m unittest discover -s tests -v
 ```
@@ -37,18 +39,20 @@ Windows PowerShell:
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -e .
-agentic-lab modules --format human
+agentic-lab modules --language en --format human
 agentic-lab compare --fixture practice-v2 --top-k 3 --format human
 py -m unittest discover -s tests -v
 ```
 
-To install a built wheel instead, use `python -m pip install dist/agentic_engineering_lab-*.whl`. The package carries the curriculum and fixtures so the CLI also works outside the source checkout. If SQLite reports that FTS5 is unavailable, install/use a Python build linked to SQLite with FTS5 enabled; `agentic-lab run --strategy original-order` does not require FTS5.
+This quickstart comparison checks that installation works; it skips the tutor's prediction-first learning cycle. For a learning run, start the session below and make your prediction before running an experiment.
+
+To install a built wheel instead, use `python -m pip install dist/agentic_engineering_lab-*.whl`. The package carries the curriculum, fixtures and experimental-modality guides so the CLI and linked learning material are available outside the source checkout. If SQLite reports that FTS5 is unavailable, install/use a Python build linked to SQLite with FTS5 enabled; `agentic-lab run --strategy original-order` does not require FTS5.
 
 ## Start a learning session
 
 Open the checkout in your preferred coding agent and ask:
 
-> Read AGENTS.md and TUTOR.md. Start or resume my learning session in Portuguese (or English). Ask what I already know, recommend a module and guide me through Learn → Explore → Predict → Build → Evaluate → Reflect. Ask for my prediction before running an experiment, offer progressive hints and record nothing unless I ask.
+> Read AGENTS.md and TUTOR.md. Start or resume my learning session in English. Ask what I already know, recommend a module and guide me through Learn → Explore → Predict → Build → Evaluate → Reflect. Use `curriculum.en.json` and the corresponding `modules/en/` lesson. Ask for my prediction before running an experiment, offer progressive hints and record nothing unless I ask.
 
 The interaction model is any coding agent capable of reading repository files and executing local commands. No specific provider has been independently validated; adherence to the tutor protocol varies by agent. You remain in control and can request a complete solution; the tutor should mark that work assisted and offer a new independent practice case.
 
@@ -56,7 +60,7 @@ Progress is stored locally per module. Inspect, select a module, or record a not
 
 ```sh
 agentic-lab progress --format human
-agentic-lab progress --module 01-rag --profile beginner --language pt-BR --stage predict --hypothesis "My expected result and why"
+agentic-lab progress --module 01-rag --profile beginner --language en --stage predict --hypothesis "My expected result and why"
 agentic-lab progress --module 01-rag --stage reflect --open-question "What happens on a paraphrase?"
 ```
 
@@ -73,7 +77,7 @@ agentic-lab progress --module 01-rag --stage reflect --open-question "What happe
 7. Fine-tuning
 8. AI System Design
 
-Each Portuguese module contains module-specific theory, exercises, review questions, primary references and tutor guidance. The English paths cover the corresponding concepts and objectives. Shared tutor methodology lives in `TUTOR.md`; choose one language path for a session with `agentic-lab modules --language en` or `--language pt-BR`. Every module shares concepts while adapting depth for beginner, product-professional and experienced-engineer activities.
+Each Portuguese module contains module-specific theory, exercises, review questions, primary references and tutor guidance. The English paths cover the corresponding concepts and objectives. Shared tutor methodology lives in `TUTOR.md`; choose one language path for a session with `agentic-lab modules --language en` or `--language pt-BR`. Every module shares concepts while adapting depth for beginner, product-professional and experienced-engineer activities. Product professionals can focus on hypotheses, trade-offs and interpretation without writing code; the hands-on steps still need a local command-capable agent or terminal.
 
 ## Experiments
 
@@ -91,6 +95,8 @@ Compare agent claims, independent evaluation and a completion gate with protecte
 ```sh
 agentic-lab reward-hacking --fixture practice --format human --output .lab/reward-practice.json
 ```
+
+Human output is a compact summary. Use `--format json` when you need per-run evidence, provenance hashes and missing-data fields; `--output` saves that report for review.
 
 See [experimental modalities](docs/EXPERIMENTAL_MODALITIES.md) for agent-native task preparation/evaluation and connected endpoint commands. No provider calls are made by the default path.
 
@@ -129,7 +135,7 @@ Extensions are imported only when explicitly named and run in-process; this is n
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md), [Code of Conduct](CODE_OF_CONDUCT.md) and [Security policy](SECURITY.md). Contributions are welcome to curriculum, exercises, conceptual corrections, tutor methods, agent compatibility evidence, synthetic fixtures, strategies, metrics, reproducibility, documentation and learner experience. Good first issue drafts are collected in [`docs/good-first-issues.md`](docs/good-first-issues.md); they are suggestions, not open issue claims.
+See [CONTRIBUTING.md](CONTRIBUTING.md), [Code of Conduct](CODE_OF_CONDUCT.md) and [Security policy](SECURITY.md). Contributions are welcome to curriculum, exercises, conceptual corrections, tutor methods, agent compatibility evidence, synthetic fixtures, strategies, metrics, reproducibility, documentation and learner experience. [Send feedback or report an issue](https://github.com/effelima/agentic-learning-lab/issues/new/choose). Good first issue drafts are collected in [`docs/good-first-issues.md`](docs/good-first-issues.md); they are suggestions, not open issue claims.
 
 ## Architecture and limits
 

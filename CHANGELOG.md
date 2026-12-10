@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.4.0-alpha candidate
+## v0.4.0-alpha
 
 - Preserves the published deterministic A/B/C/D experiment, fixtures, results and baselines.
 - Adds agent-native task cards and offline evaluation using a learner's own coding agent; reports are explicitly educational demonstrations when executor isolation cannot be enforced.
@@ -21,6 +21,18 @@
 - Corrige a contagem de retries e reserva no preflight o orçamento para todas as tentativas; falha com consumo desconhecido registra custo/tokens como `null` e interrompe chamadas seguintes.
 - Recusa redirecionamentos HTTP em geração com credenciais e descoberta de modelos; preserva IDs de tool calls e mensagens de ferramenta entre turnos.
 - Regressões usam dados sintéticos e HTTP simulado. Nenhum modelo local ou serviço pago foi executado; esses testes validam protocolo e contabilização, não a qualidade do modelo.
+
+## Post-release onboarding improvements (after v0.4.0-alpha)
+
+- Clarifies that v0.4.0-alpha is published, aligns the English quickstart language flag with its learning path, and labels the initial comparison as an installation smoke check.
+- Makes the Python/command-line requirement explicit for non-programmers, documents partial agent-native protocol practice and compact human output, and adds a direct feedback route.
+- Includes both experimental-modality guides in installed wheels and relaxes PR validation wording for documentation-only changes.
+
+### Melhorias de onboarding posteriores à v0.4.0-alpha
+
+- Identifica a v0.4.0-alpha como publicada, alinha a opção de idioma do quickstart em inglês e explica que a comparação inicial só verifica a instalação.
+- Explicita os requisitos de Python/linha de comando para quem não programa, documenta uma prática parcial do protocolo agent-native e a saída human resumida, além de incluir um caminho direto para feedback.
+- Inclui os dois guias de modalidades experimentais no wheel instalado e flexibiliza a validação de PRs somente documentais.
 
 ## v0.3.0-alpha
 

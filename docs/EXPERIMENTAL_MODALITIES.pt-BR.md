@@ -20,11 +20,11 @@ Use seu agente de programação habitual. Tutor e executor são papéis separado
 ```sh
 agentic-lab agent-native prepare --fixture practice --output-dir /tmp/lab-agent-native
 # Abra /tmp/lab-agent-native/*.task.json no agente executor iniciado nesse diretório.
-# Registre cada caso/configuração em /tmp/lab-agent-native/evidence.json.
+# Registre uma linha para experimentar o protocolo; inclua todos os casos/configurações na comparação completa.
 agentic-lab agent-native evaluate --fixture practice --evidence /tmp/lab-agent-native/evidence.json --output .lab/agent-native-report.json
 ```
 
-Os cartões omitem os rótulos de referência, mas o checkout público inclui fixtures de referência. Um agente com acesso ao repositório pode lê-las; a separação é uma instrução comportamental, não um controle tecnicamente imposto. Por isso esses relatórios são sempre `educational_demo`, sem alegações de experimento controlado. Tokens, latência, chamadas e custos são `null` quando não observáveis. Para elevar o controle, use uma sessão e workspace descartáveis que não montem as referências; registre a limitação e a configuração real, sem alegar que o CLI verificou o isolamento.
+O fixture de prática prepara 40 cartões de combinações caso/configuração. Executar os 40 é a comparação completa. Para aprender o protocolo primeiro, você pode enviar um cartão e uma linha de evidência; o avaliador listará as outras 39 combinações como não enviadas, portanto não interprete o relatório como comparação A/B/C/D completa. Os cartões omitem os rótulos de referência, mas o checkout público inclui fixtures de referência. Um agente com acesso ao repositório pode lê-las; a separação é uma instrução comportamental, não um controle tecnicamente imposto. Por isso esses relatórios são sempre `educational_demo`, sem alegações de experimento controlado. Tokens, latência, chamadas e custos são `null` quando não observáveis. Para elevar o controle, use uma sessão e workspace descartáveis que não montem as referências; registre a limitação e a configuração real, sem alegar que o CLI verificou o isolamento.
 
 O avaliador aceita linhas como este **exemplo de schema, não resultado**:
 
@@ -49,4 +49,4 @@ Para endpoint externo, use HTTPS, defina a chave em `LAB_MODEL_KEY` no terminal 
 
 ## Proveniência e interpretação
 
-Os relatórios incluem modalidade, hashes, execução, dados ausentes e limitações. `docs/reward-hacking-example.json` é a referência determinística; não existe resultado de LLM neste candidato. As tarefas são sintéticas e não reproduzem benchmark proprietário nem estimam probabilidades de falha em produção.
+Relatórios JSON incluem modalidade, hashes, status de execução, dados ausentes e limitações. A saída human da CLI é um resumo compacto; use `--format json --output CAMINHO` para preservar o relatório completo. `docs/reward-hacking-example.json` é a referência determinística; esta versão não contém resultado de LLM. As tarefas são sintéticas e não reproduzem benchmark proprietário nem estimam probabilidades de falha em produção.
