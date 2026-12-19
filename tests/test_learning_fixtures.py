@@ -95,9 +95,10 @@ class LearningFixtureTests(unittest.TestCase):
             self.assertIn("Progressive hints", english)
 
     def test_documented_extension_command_matches_factory_and_strategy(self):
-        for relative in ("README.md", "README.pt-BR.md", "examples/extensions/README.md"):
+        for relative in ("README.md", "README.pt-BR.md", "CONTRIBUTING.md", "examples/extensions/README.md"):
             content = (ROOT / relative).read_text(encoding="utf-8")
             self.assertIn("first-word-example=first_word_strategy:create", content, relative)
+        self.assertIn("`create(documents, config)`", (ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8"))
         environment = os.environ.copy()
         environment["PYTHONPATH"] = os.pathsep.join((str(ROOT / "src"), str(ROOT / "examples/extensions")))
         result = subprocess.run([sys.executable, "-m", "agentic_lab.cli", "compare", "--fixture", "historical-v1",

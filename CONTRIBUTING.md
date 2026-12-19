@@ -20,7 +20,17 @@ On Windows, create the environment with `py -3.11 -m venv .venv`, activate `.ven
 
 ## Add a strategy without changing core
 
-Implement a factory `create_strategy(documents, config)` and return an object with stable `id`, `version`, JSON-serializable `config`, `capabilities`, `retrieve(query, top_k)`, and optional `close()`. Load it explicitly with `--extension module:factory`; see `examples/extensions/`. Extensions run in-process and are not sandboxed. Do not place executable extension code in datasets. Keep reference labels on the evaluator side.
+Implement a factory `create(documents, config)` and return an object with stable `id`, `version`, JSON-serializable `config`, `capabilities`, `retrieve(query, top_k)`, and optional `close()`. `create` is the convention used by `examples/extensions/first_word_strategy.py`; the loader accepts any importable callable, because you always name the factory explicitly. With `agentic-lab compare`, pass `--extension ID=module:factory`, where `ID` is the strategy's `id` and also appears in `--strategies`. With `agentic-lab experiment`, pass `--extension module:factory`. For the example in `examples/extensions/`, run from the repository root:
+
+```sh
+PYTHONPATH=examples/extensions agentic-lab compare \
+  --fixture historical-v1 \
+  --strategies original-order lexical first-word-example \
+  --extension first-word-example=first_word_strategy:create \
+  --strategy-config 'first-word-example={"lesson":"exact-match baseline"}' \
+  --top-k 2 --format human
+```
+Extensions run in-process and are not sandboxed. Do not place executable extension code in datasets. Keep reference labels on the evaluator side.
 
 Before comparing strategies, declare the hypothesis, independent variable, controls, fixture version/hash, metric semantics and edge cases. Report per-case results and negative results. Latency is local and variable, not a benchmark claim. Do not turn public fixtures into blind-test claims.
 
